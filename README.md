@@ -34,6 +34,17 @@ App pessoal de estudos para o vestibular de Medicina: flashcards com repetição
 - **Plano › Distribuição:** horas sugeridas por disciplina = peso que você dá (0 a 5) × (1 + taxa de erro dos últimos 30 dias), comparadas com o que está no cronograma.
 - **Tela Hoje:** timer em andamento, blocos do cronograma de hoje (com Começar) e revisões de assunto do dia. O tempo da semana passa a somar as sessões do timer, sem contar duas vezes as revisões e questões feitas durante uma sessão.
 
+## Fase 5 (pronta)
+
+- **Questões › Redação:** cada redação corrigida com tema, banca, data, quem corrigiu, nota por critério, problemas apontados e comentários (o texto é opcional).
+  - **ENEM:** 5 competências de 0 a 200 (de 40 em 40), total 1000.
+  - **FUVEST:** 4 critérios com pesos 3, 2, 3, 2 e níveis de 1 a 4, conforme o documento da FUVEST para o Simulado de Redação 2027 (o app mostra a soma ponderada, de 10 a 40).
+  - **VUNESP:** Tema, Estrutura e Expressão (critérios de um anexo da VUNESP; como o material não traz a pontuação, o app usa 0 a 10 em cada um).
+  - **UERJ:** nota única de 0 a 20 (o edital informa o valor da redação, sem detalhar critérios).
+  - **Outra banca:** você monta os critérios (nome, mínimo, máximo, peso).
+  - Gráfico de evolução das notas, média por critério ("onde você perde ponto") e problemas recorrentes nas últimas correções.
+- **Questões › Discursivas:** enunciado, origem, minha resposta, resposta ideal, nota estimada (0 a 10), o que faltou e tipo de falha; média por disciplina e as falhas mais comuns. Ao resolver uma discursiva do banco, o atalho "Registrar em Discursivas" já preenche tudo.
+
 ## Usar no dia a dia
 
 Abra o endereço do app (ver "Publicar") e instale:
@@ -49,7 +60,7 @@ Celular e PC guardam dados separados. Para levar de um para o outro: Ajustes ›
 ```bash
 npm install
 npm run dev        # abre em http://localhost:5173
-npm test           # 73 testes (agenda, Anki, backup, fila do dia, questões, simulados, estatísticas, cronograma, timer e fluxo das telas)
+npm test           # 84 testes (agenda, Anki, backup, fila do dia, questões, simulados, estatísticas, cronograma, timer, redação e fluxo das telas)
 npm run build      # gera a pasta dist/, pronta para publicar
 npm run preview    # testa o build localmente
 ```
@@ -69,7 +80,7 @@ O app usa caminhos relativos e rotas com `#`, então funciona em qualquer subpas
 src/
   app/        rotas, navegação, abertura (cópia automática)
   modules/    telas: hoje, plano (cronograma e timer), flashcards, questões, erros, estatísticas, assuntos, ajustes
-  domain/     lógica pura com testes: srs (FSRS), anki, backup, hoje (fila), questões, simulados, estatísticas, plano, timer, tempo
+  domain/     lógica pura com testes: srs (FSRS), anki, backup, hoje (fila), questões, simulados, estatísticas, plano, timer, escrita (redação e discursivas), tempo
   db/         esquema Dexie (IndexedDB) e tipos
   ui/         componentes, Markdown/LaTeX, catálogo
 ```

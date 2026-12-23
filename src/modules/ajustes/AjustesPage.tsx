@@ -11,6 +11,8 @@ const NOMES: Record<string, string> = {
   disciplinas: 'disciplinas', assuntos: 'assuntos', vestibulares: 'vestibulares', cartoes: 'cartões',
   agenda: 'itens na agenda', registrosRevisao: 'revisões feitas', erros: 'erros', ajustes: 'ajustes',
   questoes: 'questões', tentativas: 'respostas a questões', simulados: 'simulados',
+  blocos: 'blocos do cronograma', sessoes: 'sessões de estudo', revisoesAssunto: 'revisões de assunto',
+  redacoes: 'redações', discursivas: 'discursivas',
 }
 
 function dataHora(ms: number) {
@@ -116,7 +118,7 @@ export function AjustesPage() {
           <div className="mt-3 rounded-xl bg-slate-100 p-3 dark:bg-slate-800">
             <p className="mb-2 text-sm">
               Backup de {dataHora(Date.parse(validacao.dados.exportadoEm))}:{' '}
-              {TABELAS.filter((t) => ['cartoes', 'erros', 'questoes', 'assuntos', 'registrosRevisao'].includes(t)).map((t) => `${validacao.resumo[t]} ${NOMES[t]}`).join(', ')}.
+              {TABELAS.filter((t) => ['cartoes', 'erros', 'questoes', 'redacoes', 'assuntos', 'registrosRevisao'].includes(t)).map((t) => `${validacao.resumo[t]} ${NOMES[t]}`).join(', ')}.
             </p>
             <div className="grid grid-cols-2 gap-2">
               <Botao variante="perigo" onClick={() => importar('substituir')}>Substituir tudo</Botao>

@@ -232,3 +232,50 @@ export interface RevisaoAssunto extends Base {
   vence: string
   feitaEm: number | null
 }
+
+// ---------- Fase 5: discursivas e redação ----------
+
+export interface CriterioRedacao {
+  id: string
+  nome: string
+  descricao: string
+  min: number
+  max: number
+  passo: number
+  peso: number
+}
+
+export type BancaRedacao = 'ENEM' | 'FUVEST' | 'VUNESP' | 'UERJ' | 'OUTRA'
+
+export interface Redacao extends Base {
+  tema: string
+  banca: BancaRedacao
+  /** nome da banca quando é OUTRA */
+  bancaNome: string
+  /** 'AAAA-MM-DD' */
+  data: string
+  /** critérios usados nesta correção (cópia, para o histórico não mudar se a grade mudar) */
+  criterios: CriterioRedacao[]
+  notas: Record<string, number>
+  zerada: boolean
+  motivoZero: string
+  problemas: string[]
+  comentario: string
+  corrigidaPor: 'eu' | 'professor' | 'plataforma' | 'IA'
+  texto: string
+}
+
+export interface Discursiva extends Base {
+  questaoId: string | null
+  enunciado: string
+  disciplinaId: string | null
+  assuntoId: string | null
+  origem: OrigemQuestao
+  data: string
+  minhaResposta: string
+  /** nota estimada de 0 a 10 */
+  notaEstimada: number | null
+  oQueFaltou: string
+  respostaIdeal: string
+  faltas: string[]
+}

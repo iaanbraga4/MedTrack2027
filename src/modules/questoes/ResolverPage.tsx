@@ -8,6 +8,7 @@ import { Botao, BotaoLink, Cartao, Pagina } from '../../ui/componentes'
 import { useAgora } from '../../ui/tempo'
 import { BotoesConfianca } from './BotoesConfianca'
 import { filtrosDaUrl } from './filtros'
+import { RASCUNHO_DISCURSIVA } from '../escrita/DiscursivaEditor'
 import { AreaResposta, CabecalhoQuestao, Enunciado, Resolucao } from './QuestaoView'
 
 interface Feito {
@@ -198,6 +199,14 @@ export function ResolverPage() {
           {ultimo.erroId && (
             <p className="mb-3 text-sm">
               Foi para o caderno de erros, pré-preenchido. <Link className="text-teal-700 underline dark:text-teal-300" to={`/erros/${ultimo.erroId}`}>Completar agora</Link>
+            </p>
+          )}
+          {q.tipo === 'discursiva' && (
+            <p className="mb-3 text-sm">
+              <Link className="text-teal-700 underline dark:text-teal-300" to={`/discursivas/nova?questao=${q.id}`}
+                onClick={() => sessionStorage.setItem(RASCUNHO_DISCURSIVA, JSON.stringify({ questaoId: q.id, resposta }))}>
+                Registrar em Discursivas (nota estimada e o que faltou)
+              </Link>
             </p>
           )}
           {!ultimo.erroId && ultimo.resultado !== 'certa' && !ajustes.erroAutomatico && (

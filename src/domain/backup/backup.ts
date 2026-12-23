@@ -28,6 +28,9 @@ export const esquemaBackup = z.object({
     blocos: z.array(registro).default([]),
     sessoes: z.array(registro).default([]),
     revisoesAssunto: z.array(registro).default([]),
+    // Fase 5 (esquema 4)
+    redacoes: z.array(registro).default([]),
+    discursivas: z.array(registro).default([]),
   }),
 })
 
@@ -56,7 +59,7 @@ export type Validacao =
 
 /** Converte backups de versões antigas do esquema para a atual. */
 function migrar(d: ArquivoBackup): ArquivoBackup {
-  // esquemas 1 e 2 → 3: tabelas novas entram vazias (o zod já preencheu com [])
+  // esquemas 1 a 3 → 4: tabelas novas entram vazias (o zod já preencheu com [])
   return { ...d, versaoEsquema: VERSAO_ESQUEMA }
 }
 

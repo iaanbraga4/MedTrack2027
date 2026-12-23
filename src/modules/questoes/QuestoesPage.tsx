@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { db } from '../../db/db'
 import { rotuloOrigem } from '../../domain/erros'
 import { filtrarQuestoes, historicoPorQuestao, ROTULO_DIFICULDADE, type FiltrosQuestao } from '../../domain/questoes'
@@ -9,6 +9,7 @@ import { useCatalogo } from '../../ui/catalogo'
 import { BotaoLink, Entrada, Etiqueta, Pagina, Vazio } from '../../ui/componentes'
 import { resumo } from '../../ui/Markdown'
 import { FiltrosForm, filtrosParaUrl } from './filtros'
+import { AbaDiscursivas, AbaRedacao } from '../escrita/Abas'
 
 function dataCurta(ms: number) {
   return new Date(ms).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit' })
@@ -46,7 +47,9 @@ function Simulados() {
 
 export function QuestoesPage() {
   const cat = useCatalogo()
-  const [aba, setAba] = useState<'banco' | 'simulados'>('banco')
+  const [sp, setSp] = useSearchParams()
+  const aba = (sp.get('aba') as 'banco' | 'simulados' | 'redacao' | 'discursivas') || 'banco'
+  const setAba = (a: string) => setSp({ aba: a }, { replace: true })
   const [f, setF] = useState<FiltrosQuestao>({ situacao: 'todas' })
   const [busca, setBusca] = useState('')
   const dados = useLiveQuery(async () => {
@@ -61,14 +64,14 @@ export function QuestoesPage() {
 
   return (
     <Pagina titulo="Questões" acao={aba === 'banco' ? <BotaoLink to="/questoes/nova">+ Nova</BotaoLink> : undefined}>
-      <div className="mb-4 grid grid-cols-2 gap-2 rounded-xl bg-slate-200 p-1 dark:bg-slate-800">
-        {(['banco', 'simulados'] as const).map((a) => (
-          <button key={a} type="button" onClick={() => setAba(a)} className={`min-h-11 rounded-lg font-semibold ${aba === a ? 'bg-white shadow dark:bg-slate-950' : ''}`}>
-            {a === 'banco' ? 'Banco' : 'Simulados'}
+      <div className="mb-4 grid grid-cols-4 gap-1 rounded-xl bg-slate-200 p-1 dark:bg-slate-800">
+        {([['banco', 'Banco'], ['simulados', 'Simulados'], ['redacao', 'Redação'], ['discursivas', 'Discursivas']] as const).map(([a, r]) => (
+          <button key={a} type="button" onClick={() => setAba(a)} className={`min-h-11 rounded-lg text-[13px] font-semibold ${aba === a ? 'bg-white shadow dark:bg-slate-950' : ''}`}>
+            {r}
           </button>
         ))}
       </div>
-      {aba === 'simulados' ? <Simulados /> : (
+      {aba === 'simulados' ? <Simulados /> : aba === 'redacao' ? <AbaRedacao /> : aba === 'discursivas' ? <AbaDiscursivas /> : (
         <>
           <div className="mb-3 grid grid-cols-2 gap-2">
             <BotaoLink to={`/questoes/resolver?${filtrosParaUrl(f, { n: '10' })}`} variante="secundario">Resolver 10</BotaoLink>

@@ -228,3 +228,52 @@ describe('fase 4: plano, timer e revisões', () => {
     expect(await screen.findByLabelText('Peso de Física')).toBeTruthy()
   })
 })
+
+describe('fase 5: redação e discursivas', () => {
+  it('registra redação do ENEM por competência e uma discursiva, e mostra a evolução', async () => {
+    const user = userEvent.setup()
+    window.location.hash = '#/questoes?aba=redacao'
+    render(<App />)
+
+    await user.click(await screen.findByText('+ Registrar redação corrigida'))
+    await user.type(await screen.findByLabelText('Tema'), 'Desafios da saúde mental')
+    await user.click(screen.getByRole('button', { name: 'Salvar' }))
+    expect(await screen.findByText('Dê a nota de "Competência 1".')).toBeTruthy()
+    for (const [comp, nota] of [['Competência 1', '160'], ['Competência 2', '200'], ['Competência 3', '160'], ['Competência 4', '120'], ['Competência 5', '200']]) {
+      await user.click(within(screen.getByRole('radiogroup', { name: comp })).getByRole('radio', { name: nota }))
+    }
+    expect(screen.getByText('840 / 1000')).toBeTruthy()
+    await user.click(screen.getByRole('button', { name: 'coesão e conectivos' }))
+    await user.click(screen.getByRole('button', { name: 'Salvar' }))
+    expect(await screen.findByText('Evolução das notas')).toBeTruthy()
+    expect(screen.getByText('Desafios da saúde mental')).toBeTruthy()
+    expect(screen.getByText('Problemas recorrentes')).toBeTruthy()
+
+    // FUVEST usa níveis 1 a 4 com pesos
+    await user.click(screen.getByText('+ Registrar redação corrigida'))
+    await user.type(await screen.findByLabelText('Tema'), 'Tema FUVEST')
+    await user.click(screen.getByRole('button', { name: 'FUVEST' }))
+    expect(screen.getByText(/pesos \(3, 2, 3, 2\)/)).toBeTruthy()
+    for (const crit of ['Tema, coletânea e autoria', 'Tipo e gênero', 'Coesão, coerência e progressão', 'Correção e vocabulário']) {
+      await user.click(within(screen.getByRole('radiogroup', { name: crit })).getByRole('radio', { name: '3' }))
+    }
+    expect(screen.getByText('30 / 40')).toBeTruthy()
+    await user.click(screen.getByRole('button', { name: 'Salvar' }))
+    await waitFor(() => expect(screen.getAllByText('Tema FUVEST').some((el) => el.tagName === 'P')).toBe(true))
+
+    // discursiva
+    await user.click(screen.getByRole('button', { name: 'Discursivas' }))
+    await user.click(await screen.findByText('+ Registrar discursiva'))
+    await user.type(await screen.findByLabelText('Enunciado (ou um resumo)'), 'Explique a osmose em células vegetais')
+    await user.type(screen.getByLabelText('Banca'), 'UNICAMP')
+    await waitFor(() => expect(screen.getAllByRole('option', { name: 'Biologia' }).length).toBeGreaterThan(0))
+    await user.selectOptions(screen.getByLabelText('Disciplina'), 'Biologia')
+    await user.click(within(screen.getByRole('radiogroup', { name: 'Nota estimada' })).getByRole('radio', { name: '6' }))
+    await user.type(screen.getByLabelText('O que faltou'), 'citar a membrana semipermeável')
+    await user.click(screen.getByRole('button', { name: 'faltou conceito-chave' }))
+    await user.click(screen.getByRole('button', { name: 'Salvar' }))
+    expect(await screen.findByText('Nota estimada por disciplina')).toBeTruthy()
+    expect(screen.getByText('Explique a osmose em células vegetais')).toBeTruthy()
+    expect(screen.getByText('O que mais falta')).toBeTruthy()
+  })
+})

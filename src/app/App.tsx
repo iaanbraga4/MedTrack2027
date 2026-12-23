@@ -19,6 +19,8 @@ import { PlanoPage } from '../modules/plano/PlanoPage'
 import { BlocoEditor } from '../modules/plano/BlocoEditor'
 import { TimerPage } from '../modules/plano/TimerPage'
 import { VigiaTimer } from '../modules/plano/VigiaTimer'
+import { RedacaoEditor } from '../modules/escrita/RedacaoEditor'
+import { DiscursivaEditor } from '../modules/escrita/DiscursivaEditor'
 
 const ICONES: Record<string, string> = {
   hoje: 'M3 12l9-9 9 9M5 10v10h5v-6h4v6h5V10',
@@ -86,6 +88,10 @@ export function App() {
         <Route path="/plano/bloco/novo" element={<BlocoEditor />} />
         <Route path="/plano/bloco/:id" element={<BlocoEditor />} />
         <Route path="/timer" element={<TimerPage />} />
+        <Route path="/redacoes/nova" element={<RedacaoEditor />} />
+        <Route path="/redacoes/:id" element={<RedacaoEditor />} />
+        <Route path="/discursivas/nova" element={<DiscursivaEditor />} />
+        <Route path="/discursivas/:id" element={<DiscursivaEditor />} />
         <Route path="/assuntos" element={<AssuntosPage />} />
         <Route path="/ajustes" element={<AjustesPage />} />
         <Route path="*" element={<HojePage />} />
