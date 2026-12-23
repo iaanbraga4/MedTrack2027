@@ -26,6 +26,14 @@ App pessoal de estudos para o vestibular de Medicina: flashcards com repetição
 - **Tempo contra a prova:** preencha os minutos por questão de cada vestibular (pelo edital) e o app compara com o seu tempo médio nas questões daquela banca.
 - **Painel na tela Hoje:** sequência de dias estudados, tempo da semana por disciplina e alertas (disciplina parada há 7 dias ou mais; o mesmo tipo de erro 3 vezes em 30 dias na mesma disciplina).
 
+## Fase 4 (pronta)
+
+- **Plano › Semana:** cronograma semanal por blocos (dia, início, fim, disciplina, assunto, atividade, anotação), montado por você; dá para criar o mesmo bloco em vários dias de uma vez. Avisa quando dois blocos se sobrepõem, sem impedir.
+- **Timer de estudo:** Pomodoro (foco e pausa configuráveis) ou estudo livre, com pausa. Conta pelos horários, então dá para sair da tela ou fechar o app. Só o foco conta como estudo. Ao encerrar, salva a sessão por disciplina e assunto.
+- **Revisões 24h, 7 dias e 30 dias:** encerrar uma sessão de teoria agenda as três revisões do assunto (sem duplicar se já houver um ciclo aberto). Aparecem na tela Hoje e em Plano › Revisões, com o botão Revisei e o atalho para revisar cartões e erros daquele assunto.
+- **Plano › Distribuição:** horas sugeridas por disciplina = peso que você dá (0 a 5) × (1 + taxa de erro dos últimos 30 dias), comparadas com o que está no cronograma.
+- **Tela Hoje:** timer em andamento, blocos do cronograma de hoje (com Começar) e revisões de assunto do dia. O tempo da semana passa a somar as sessões do timer, sem contar duas vezes as revisões e questões feitas durante uma sessão.
+
 ## Usar no dia a dia
 
 Abra o endereço do app (ver "Publicar") e instale:
@@ -41,7 +49,7 @@ Celular e PC guardam dados separados. Para levar de um para o outro: Ajustes ›
 ```bash
 npm install
 npm run dev        # abre em http://localhost:5173
-npm test           # 59 testes (agenda, Anki, backup, fila do dia, questões, simulados, estatísticas e fluxo das telas)
+npm test           # 73 testes (agenda, Anki, backup, fila do dia, questões, simulados, estatísticas, cronograma, timer e fluxo das telas)
 npm run build      # gera a pasta dist/, pronta para publicar
 npm run preview    # testa o build localmente
 ```
@@ -60,8 +68,8 @@ O app usa caminhos relativos e rotas com `#`, então funciona em qualquer subpas
 ```
 src/
   app/        rotas, navegação, abertura (cópia automática)
-  modules/    telas: hoje, flashcards, questões, erros, estatísticas, assuntos, ajustes
-  domain/     lógica pura com testes: srs (FSRS), anki, backup, hoje (fila), questões, simulados, estatísticas, tempo
+  modules/    telas: hoje, plano (cronograma e timer), flashcards, questões, erros, estatísticas, assuntos, ajustes
+  domain/     lógica pura com testes: srs (FSRS), anki, backup, hoje (fila), questões, simulados, estatísticas, plano, timer, tempo
   db/         esquema Dexie (IndexedDB) e tipos
   ui/         componentes, Markdown/LaTeX, catálogo
 ```

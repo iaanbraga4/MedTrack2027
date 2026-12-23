@@ -1,6 +1,10 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import { alertas, diasEstudados, sequencia, tempoSemanaPorDisciplina } from '../../domain/estatisticas'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { db } from '../../db/db'
+import { alertas, diasEstudados, sequencia } from '../../domain/estatisticas'
+import { tempoSemanaComSessoes } from '../../domain/plano'
+import { chaveDia } from '../../domain/tempo'
 import { Barras, horas } from '../../ui/Barras'
 import { useCatalogo } from '../../ui/catalogo'
 import { Cartao } from '../../ui/componentes'
@@ -10,20 +14,23 @@ import { useHistorico } from '../../ui/useEstatisticas'
 export function PainelSemana() {
   const h = useHistorico()
   const cat = useCatalogo()
+  const sessoes = useLiveQuery(() => db.sessoes.toArray(), [])
   const p = useMemo(() => {
-    if (!h) return null
+    if (!h || !sessoes) return null
     const agora = Date.now()
     const comConteudo = new Set<string>()
     for (const c of h.cartoes) if (c.excluidoEm == null && !c.suspenso && c.disciplinaId) comConteudo.add(c.disciplinaId)
     for (const q of h.questoes) if (q.excluidoEm == null && q.disciplinaId) comConteudo.add(q.disciplinaId)
-    const tempo = tempoSemanaPorDisciplina(h.eventosTempo, agora)
+    const tempo = tempoSemanaComSessoes(h.eventosTempo, sessoes, agora)
+    const dias = diasEstudados(h.revisoes, h.tentativas)
+    for (const s of sessoes) if (s.excluidoEm == null) dias.add(chaveDia(s.fim))
     return {
-      seq: sequencia(diasEstudados(h.revisoes, h.tentativas), agora),
+      seq: sequencia(dias, agora),
       tempo,
       total: tempo.reduce((s, t) => s + t.total, 0),
       alertas: alertas({ eventos: h.eventosTempo, erros: h.erros, disciplinasComConteudo: comConteudo, nomeDisciplina: (id) => cat.discPorId.get(id)?.nome ?? '?', agora }),
     }
-  }, [h, cat.discPorId])
+  }, [h, sessoes, cat.discPorId])
 
   if (!p || (p.total === 0 && p.seq.dias === 0 && p.alertas.length === 0)) return null
   const max = Math.max(...p.tempo.map((t) => t.total), 1)
@@ -44,7 +51,7 @@ export function PainelSemana() {
         <div className="mb-3 flex items-start justify-between gap-2">
           <div>
             <h2 className="text-lg font-bold">Sua semana</h2>
-            <p className="text-sm text-slate-500">{horas(p.total)} em revisões e questões nos últimos 7 dias</p>
+            <p className="text-sm text-slate-500">{horas(p.total)} de estudo nos últimos 7 dias (timer, revisões e questões)</p>
           </div>
           <div className="text-right">
             <p className="text-2xl font-bold">{p.seq.dias}</p>

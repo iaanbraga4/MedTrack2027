@@ -181,3 +181,50 @@ describe('fase 3: estatísticas e painel', () => {
     expect(await screen.findByText('ENEM (SiSU)')).toBeTruthy()
   })
 })
+
+describe('fase 4: plano, timer e revisões', () => {
+  it('cria bloco para hoje, estuda com o timer e agenda as revisões 24h/7d/30d', async () => {
+    const { definirTimer } = await import('../ui/timerStore')
+    const { iniciarTimer } = await import('../domain/timer')
+    const { diaSemanaDeEstudo } = await import('../domain/plano')
+    const user = userEvent.setup()
+    window.location.hash = '#/plano'
+    render(<App />)
+
+    // bloco de hoje
+    await user.click(await screen.findByText('+ Bloco'))
+    await waitFor(() => expect(screen.getAllByRole('option', { name: 'Física' }).length).toBeGreaterThan(0))
+    await user.selectOptions(screen.getByLabelText('Disciplina'), 'Física')
+    await user.click(screen.getByRole('button', { name: 'Salvar' }))
+    expect(await screen.findByText(/08:00–09:00/)).toBeTruthy()
+    expect(diaSemanaDeEstudo(Date.now())).toBeGreaterThanOrEqual(0)
+
+    // aparece em Hoje com Começar
+    await irPara(user, 'Hoje')
+    expect(await screen.findByText('Cronograma de hoje')).toBeTruthy()
+    await user.click(screen.getAllByRole('link', { name: 'Começar' })[0])
+    expect(await screen.findByText('Timer de estudo')).toBeTruthy()
+    await user.click(screen.getByText('Estudo livre'))
+    await user.click(screen.getByRole('button', { name: 'Começar' }))
+    expect(await screen.findByText('Estudando')).toBeTruthy()
+
+    // simula 40 minutos de estudo (o timer conta pelos horários)
+    const fisica = (await db.disciplinas.toArray()).find((d) => d.nome === 'Física')!
+    definirTimer(iniciarTimer({ modo: 'livre', focoMin: 25, pausaMin: 5, disciplinaId: fisica.id, assuntoId: null, atividade: 'teoria', blocoId: null }, Date.now() - 40 * 60_000))
+    await user.click(await screen.findByText('Encerrar sessão'))
+    expect(await screen.findByText(/Tempo de estudo:/)).toBeTruthy()
+    await user.click(screen.getByText('Salvar sessão'))
+    expect(await screen.findByText(/revisões de 24 horas, 7 dias e 30 dias foram agendadas/)).toBeTruthy()
+    expect(await db.revisoesAssunto.count()).toBe(3)
+    expect(await db.sessoes.count()).toBe(1)
+
+    // revisões ficam na aba Revisões do Plano
+    window.location.hash = '#/plano?aba=revisoes'
+    expect(await screen.findByText('Próximas')).toBeTruthy()
+    expect(screen.getAllByText(/Revisão de (24 horas|7 dias|30 dias)/).length).toBe(3)
+
+    // distribuição sugerida mostra as disciplinas com peso
+    window.location.hash = '#/plano?aba=distribuicao'
+    expect(await screen.findByLabelText('Peso de Física')).toBeTruthy()
+  })
+})

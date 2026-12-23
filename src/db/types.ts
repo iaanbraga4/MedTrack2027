@@ -12,6 +12,8 @@ export interface Disciplina extends Base {
   nome: string
   cor: string
   ordem: number
+  /** peso nas suas provas (1 a 5), usado na distribuição sugerida do cronograma */
+  peso?: number
 }
 
 export interface Assunto extends Base {
@@ -188,4 +190,45 @@ export interface Simulado extends Base {
   respostas: Record<string, RespostaSimulado>
   /** índice da questão aberta (para continuar de onde parou) */
   atual: number
+}
+
+// ---------- Fase 4: cronograma, sessões de estudo e revisões de assunto ----------
+
+export const ATIVIDADES = ['teoria', 'questões', 'revisão', 'redação', 'outro'] as const
+export type Atividade = (typeof ATIVIDADES)[number]
+
+export interface BlocoCronograma extends Base {
+  /** 0 = segunda … 6 = domingo */
+  diaSemana: number
+  /** 'HH:MM' */
+  inicio: string
+  fim: string
+  disciplinaId: string | null
+  assuntoId: string | null
+  atividade: Atividade
+  nota: string
+}
+
+export interface SessaoEstudo extends Base {
+  disciplinaId: string | null
+  assuntoId: string | null
+  atividade: Atividade
+  modo: 'pomodoro' | 'livre'
+  inicio: number
+  fim: number
+  /** tempo de estudo efetivo, sem pausas */
+  duracaoMs: number
+  blocoId: string | null
+}
+
+export interface RevisaoAssunto extends Base {
+  disciplinaId: string | null
+  /** null = revisão da disciplina inteira (sessão sem assunto) */
+  assuntoId: string | null
+  sessaoId: string | null
+  /** 1 = 24 horas, 2 = 7 dias, 3 = 30 dias */
+  etapa: 1 | 2 | 3
+  /** dia de estudo em que vence, 'AAAA-MM-DD' */
+  vence: string
+  feitaEm: number | null
 }

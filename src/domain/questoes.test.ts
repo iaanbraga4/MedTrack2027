@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { MedTrackDB } from '../db/db'
+import { MedTrackDB, VERSAO_ESQUEMA } from '../db/db'
 import type { Questao, Tentativa } from '../db/types'
 import { salvarAjuste } from './ajustes'
 import { montarBackup, validarBackup } from './backup/backup'
@@ -181,11 +181,15 @@ describe('backup com questões', () => {
     delete antigo.tabelas.questoes
     delete antigo.tabelas.tentativas
     delete antigo.tabelas.simulados
+    delete antigo.tabelas.blocos
+    delete antigo.tabelas.sessoes
+    delete antigo.tabelas.revisoesAssunto
     const v = validarBackup(JSON.stringify(antigo))
     expect(v.ok).toBe(true)
     if (v.ok) {
       expect(v.dados.tabelas.questoes).toEqual([])
-      expect(v.dados.versaoEsquema).toBe(2)
+      expect(v.dados.versaoEsquema).toBe(VERSAO_ESQUEMA)
+      expect(v.dados.tabelas.blocos).toEqual([])
     }
   })
 

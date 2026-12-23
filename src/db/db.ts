@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie'
-import type { Ajuste, Assunto, Cartao, Disciplina, Erro, ItemAgenda, Questao, RegistroRevisao, Simulado, Snapshot, Tentativa, Vestibular } from './types'
+import type { Ajuste, Assunto, Cartao, Disciplina, Erro, ItemAgenda, Questao, RegistroRevisao, Simulado, Snapshot, Tentativa, Vestibular, BlocoCronograma, SessaoEstudo, RevisaoAssunto } from './types'
 import { semear } from './seed'
 
 export class MedTrackDB extends Dexie {
@@ -14,6 +14,9 @@ export class MedTrackDB extends Dexie {
   questoes!: EntityTable<Questao, 'id'>
   tentativas!: EntityTable<Tentativa, 'id'>
   simulados!: EntityTable<Simulado, 'id'>
+  blocos!: EntityTable<BlocoCronograma, 'id'>
+  sessoes!: EntityTable<SessaoEstudo, 'id'>
+  revisoesAssunto!: EntityTable<RevisaoAssunto, 'id'>
 
   constructor(nome = 'medtrack-2027') {
     super(nome)
@@ -33,6 +36,12 @@ export class MedTrackDB extends Dexie {
       tentativas: 'id, questaoId, simuladoId, respondidaEm',
       simulados: 'id, iniciadoEm',
     })
+    // Fase 4: cronograma, sessões do timer e ciclo de revisões 24h/7d/30d
+    this.version(3).stores({
+      blocos: 'id, diaSemana',
+      sessoes: 'id, inicio, disciplinaId',
+      revisoesAssunto: 'id, vence, assuntoId',
+    })
     this.on('populate', (tx) => semear(tx))
   }
 }
@@ -46,10 +55,11 @@ export class SnapshotsDB extends Dexie {
   }
 }
 
-export const VERSAO_ESQUEMA = 2
+export const VERSAO_ESQUEMA = 3
 export const TABELAS = [
   'disciplinas', 'assuntos', 'vestibulares', 'cartoes', 'agenda', 'registrosRevisao', 'erros', 'ajustes',
   'questoes', 'tentativas', 'simulados',
+  'blocos', 'sessoes', 'revisoesAssunto',
 ] as const
 export type NomeTabela = (typeof TABELAS)[number]
 

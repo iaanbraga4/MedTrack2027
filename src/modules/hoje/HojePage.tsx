@@ -8,6 +8,7 @@ import { useAjustes } from '../../ui/ajustes'
 import { useCatalogo } from '../../ui/catalogo'
 import { BotaoLink, Cartao, Pagina } from '../../ui/componentes'
 import { PainelSemana } from './PainelSemana'
+import { HojePlano } from './HojePlano'
 
 function saudacao() {
   const h = Number(new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', hour: 'numeric', hourCycle: 'h23' }).format(new Date()))
@@ -57,6 +58,8 @@ export function HojePage() {
         )}
       </Cartao>
 
+      <HojePlano />
+
       {emAndamento && (
         <Cartao className="mb-4">
           <p className="mb-2 font-semibold">Simulado em andamento: {emAndamento.nome}</p>
@@ -90,7 +93,10 @@ export function HojePage() {
         )}
       </Cartao>
 
-      <BotaoLink to="/questoes/resolver?n=10" variante="secundario" className="mb-2 w-full">Resolver 10 questões</BotaoLink>
+      <div className="mb-2 grid grid-cols-2 gap-2">
+        <BotaoLink to="/timer" variante="secundario">Timer de estudo</BotaoLink>
+        <BotaoLink to="/questoes/resolver?n=10" variante="secundario">Resolver 10 questões</BotaoLink>
+      </div>
       <div className="grid grid-cols-3 gap-2">
         <BotaoLink to="/cartoes/novo" variante="secundario">+ Cartão</BotaoLink>
         <BotaoLink to="/questoes/nova" variante="secundario">+ Questão</BotaoLink>
