@@ -1,13 +1,14 @@
 import ReactMarkdown from 'react-markdown'
 import remarkMath from 'remark-math'
 import remarkBreaks from 'remark-breaks'
+import remarkGfm from 'remark-gfm'
 import rehypeKatex from 'rehype-katex'
 
 /** Markdown + LaTeX ($...$ e $$...$$). Cada quebra de linha vira uma linha nova, como no Anki. */
 export function Markdown({ texto, className = '' }: { texto: string; className?: string }) {
   return (
     <div className={`md break-words ${className}`}>
-      <ReactMarkdown remarkPlugins={[remarkMath, remarkBreaks]} rehypePlugins={[rehypeKatex]}>
+      <ReactMarkdown remarkPlugins={[[remarkGfm, { singleTilde: false }], remarkMath, remarkBreaks]} rehypePlugins={[rehypeKatex]}>
         {texto}
       </ReactMarkdown>
     </div>

@@ -10,6 +10,9 @@ import { BotoesConfianca } from './BotoesConfianca'
 import { filtrosDaUrl } from './filtros'
 import { RASCUNHO_DISCURSIVA } from '../escrita/DiscursivaEditor'
 import { AreaResposta, CabecalhoQuestao, Enunciado, Resolucao } from './QuestaoView'
+import { useCatalogo } from '../../ui/catalogo'
+import { pedidoExplicarQuestao } from '../../domain/ia'
+import { ExplicarComIA } from '../ia/PainelIA'
 
 interface Feito {
   questaoId: string
@@ -41,6 +44,7 @@ export function ResolverPage() {
   const [sp] = useSearchParams()
   const chave = sp.toString()
   const ajustes = useAjustes()
+  const cat = useCatalogo()
   const [bloco, setBloco] = useState<Bloco | null>(null)
   const [questoes, setQuestoes] = useState<Map<string, Questao>>(new Map())
   const [vazio, setVazio] = useState(false)
@@ -209,6 +213,9 @@ export function ResolverPage() {
               </Link>
             </p>
           )}
+          <div className="mb-3">
+            <ExplicarComIA key={q.id} pedido={() => pedidoExplicarQuestao(q, cat.caminho(q.disciplinaId, q.assuntoId), resposta)} />
+          </div>
           {!ultimo.erroId && ultimo.resultado !== 'certa' && !ajustes.erroAutomatico && (
             <p className="mb-3 text-sm text-slate-500">O registro automático no caderno está desligado nos Ajustes.</p>
           )}

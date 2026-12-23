@@ -4,7 +4,10 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { db } from '../../db/db'
 import { TIPOS_ERRO, type TipoErro } from '../../db/types'
 import { atualizarErro, criarErro, excluirErro, gerarFlashcardDoErro, validarErro, type DadosErro } from '../../domain/erros'
-import { AreaTexto, Botao, Pagina, Rotulo, Selecao } from '../../ui/componentes'
+import { AreaTexto, Botao, Cartao, Pagina, Rotulo, Selecao } from '../../ui/componentes'
+import { useCatalogo } from '../../ui/catalogo'
+import { pedidoExplicarErro } from '../../domain/ia'
+import { ExplicarComIA, GerarQuestoesIA } from '../ia/PainelIA'
 import { OrigemCampos } from '../../ui/OrigemCampos'
 import { SeletorAssunto } from '../../ui/SeletorAssunto'
 
@@ -24,6 +27,8 @@ export function ErroEditor() {
   const existente = useLiveQuery(() => (id ? db.erros.get(id) : undefined), [id])
   const [d, setD] = useState<DadosErro>(VAZIO)
   const [problema, setProblema] = useState('')
+  const cat = useCatalogo()
+  const questao = useLiveQuery(() => (existente?.questaoId ? db.questoes.get(existente.questaoId) : undefined), [existente?.questaoId])
 
   useEffect(() => {
     if (existente) {
@@ -81,6 +86,17 @@ export function ErroEditor() {
           </Botao>
         )}
       </div>
+      {existente && (
+        <Cartao className="mt-4">
+          <h2 className="mb-2 text-lg font-bold">Inteligência artificial</h2>
+          <ExplicarComIA
+            pedido={() => pedidoExplicarErro({ ...existente, ...d }, cat.caminho(d.disciplinaId, d.assuntoId), questao)}
+            rotuloGuardar="Pôr no raciocínio correto"
+            aoGuardar={(t) => setD((x) => ({ ...x, raciocinioCorreto: x.raciocinioCorreto.trim() ? `${x.raciocinioCorreto.trim()}\n\n${t}` : t }))}
+          />
+          <GerarQuestoesIA erro={{ ...existente, ...d }} questao={questao} caminho={cat.caminho(d.disciplinaId, d.assuntoId)} />
+        </Cartao>
+      )}
       {existente?.questaoId && (
         <p className="mt-4 text-sm"><Link to={`/questoes/${existente.questaoId}`} className="text-teal-700 underline dark:text-teal-300">Ver a questão de origem</Link></p>
       )}

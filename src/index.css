@@ -15,5 +15,10 @@ body {
 .md ol { list-style: decimal; padding-left: 1.4em; }
 .md code { @apply rounded bg-slate-200 px-1 dark:bg-slate-800; }
 .md strong { font-weight: 700; }
+.md h1 { font-size: 1.4em; font-weight: 700; margin: 0.6em 0 0.3em; }
+.md h2 { font-size: 1.2em; font-weight: 700; margin: 0.9em 0 0.3em; }
+.md h3 { font-size: 1.05em; font-weight: 700; margin: 0.7em 0 0.2em; }
+.md table { display: block; overflow-x: auto; border-collapse: collapse; margin: 0.5em 0; font-size: 0.9em; }
+.md th, .md td { border: 1px solid rgb(148 163 184 / 0.5); padding: 0.3em 0.5em; text-align: left; white-space: nowrap; }
 .md .katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.25em 0; }
 .pb-nav { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }

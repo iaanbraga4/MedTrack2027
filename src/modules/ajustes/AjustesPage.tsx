@@ -6,6 +6,7 @@ import { apagarTudo, importarBackup, montarBackup, nomeArquivoBackup, validarBac
 import { useAjustes } from '../../ui/ajustes'
 import { baixarArquivo } from '../../ui/arquivos'
 import { Botao, BotaoLink, Cartao, Pagina, Rotulo, Selecao } from '../../ui/componentes'
+import { AjustesIA } from './AjustesIA'
 
 const NOMES: Record<string, string> = {
   disciplinas: 'disciplinas', assuntos: 'assuntos', vestibulares: 'vestibulares', cartoes: 'cartões',
@@ -61,7 +62,10 @@ export function AjustesPage() {
       <div className="mb-4 grid gap-2 sm:grid-cols-2">
         <BotaoLink to="/assuntos" variante="secundario">Disciplinas, assuntos e vestibulares</BotaoLink>
         <BotaoLink to="/estatisticas" variante="secundario">Estatísticas</BotaoLink>
+        <BotaoLink to="/ficha" variante="secundario">Ficha do aluno e pacote para IA</BotaoLink>
+        <BotaoLink to="/cartoes/anki" variante="secundario">Anki: importar e exportar (.apkg)</BotaoLink>
       </div>
+      <AjustesIA />
       <Cartao className="mb-4">
         <h2 className="mb-3 text-lg font-bold">Aparência</h2>
         <div className="mb-3 grid grid-cols-2 gap-2">

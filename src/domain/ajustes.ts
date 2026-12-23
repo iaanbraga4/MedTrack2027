@@ -1,4 +1,5 @@
 import type { MedTrackDB } from '../db/db'
+import { PERFIL_VAZIO, type Perfil } from './perfil'
 
 export interface Ajustes {
   tema: 'escuro' | 'claro'
@@ -9,6 +10,10 @@ export interface Ajustes {
   ultimoExport: number | null
   /** questão errada já vira registro no caderno de erros */
   erroAutomatico: boolean
+  /** textos da ficha do aluno escritos pelo Ian */
+  perfil: Perfil
+  /** modelo do Claude usado nos botões de IA (a chave fica fora do banco) */
+  modeloIA: string
 }
 
 export const AJUSTES_PADRAO: Ajustes = {
@@ -18,6 +23,8 @@ export const AJUSTES_PADRAO: Ajustes = {
   novosPorDia: 20,
   ultimoExport: null,
   erroAutomatico: true,
+  perfil: PERFIL_VAZIO,
+  modeloIA: 'claude-opus-5-6',
 }
 
 export async function lerAjustes(db: MedTrackDB): Promise<Ajustes> {

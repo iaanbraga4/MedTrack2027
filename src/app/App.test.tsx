@@ -277,3 +277,35 @@ describe('fase 5: redação e discursivas', () => {
     expect(screen.getByText('O que mais falta')).toBeTruthy()
   })
 })
+
+describe('fase 6: ficha, IA e exportações', () => {
+  it('monta a ficha com os dados dos testes anteriores, salva o perfil e guarda a chave só no aparelho', async () => {
+    const user = userEvent.setup()
+    window.location.hash = '#/'
+    render(<App />)
+    await irPara(user, 'Ajustes')
+    await user.click(await screen.findByText('Ficha do aluno e pacote para IA'))
+    expect(await screen.findByRole('heading', { name: 'Nível por disciplina' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Redação' })).toBeTruthy()
+    await user.type(screen.getByLabelText(/^Dificuldades/), 'Estequiometria')
+    await user.click(screen.getByRole('button', { name: 'Salvar textos' }))
+    expect(await screen.findByText('Textos salvos.')).toBeTruthy()
+    await waitFor(async () => expect((await db.ajustes.get('perfil'))?.valor).toMatchObject({ dificuldades: 'Estequiometria' }))
+    expect(screen.getAllByText('Estequiometria').length).toBeGreaterThan(0)
+
+    // chave da IA: fica no localStorage, nunca no banco (e por isso fora do backup)
+    await irPara(user, 'Ajustes')
+    await user.type(await screen.findByLabelText(/^Chave da API do Claude/), 'sk-ant-teste')
+    await user.click(screen.getByRole('button', { name: 'Salvar a chave' }))
+    expect(await screen.findByRole('button', { name: 'Testar a chave' })).toBeTruthy()
+    expect(localStorage.getItem('medtrack-chave-ia')).toBe('sk-ant-teste')
+    const noBanco = JSON.stringify(await db.ajustes.toArray())
+    expect(noBanco).not.toContain('sk-ant-teste')
+    await user.click(screen.getByRole('button', { name: 'Apagar a chave' }))
+    expect(localStorage.getItem('medtrack-chave-ia')).toBeNull()
+
+    // Anki: botão do .apkg aparece
+    await user.click(screen.getByText('Anki: importar e exportar (.apkg)'))
+    expect(await screen.findByRole('button', { name: 'Baixar pacote do Anki (.apkg)' })).toBeTruthy()
+  })
+})

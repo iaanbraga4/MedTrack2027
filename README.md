@@ -45,6 +45,14 @@ App pessoal de estudos para o vestibular de Medicina: flashcards com repetição
   - Gráfico de evolução das notas, média por critério ("onde você perde ponto") e problemas recorrentes nas últimas correções.
 - **Questões › Discursivas:** enunciado, origem, minha resposta, resposta ideal, nota estimada (0 a 10), o que faltou e tipo de falha; média por disciplina e as falhas mais comuns. Ao resolver uma discursiva do banco, o atalho "Registrar em Discursivas" já preenche tudo.
 
+## Fase 6 (em parte pronta)
+
+- **Ficha do aluno** (Ajustes › Ficha do aluno): junta o que você escreve (objetivo, prioridades, rotina, dificuldades, observações) com o que o app mede: provas e dias que faltam, nível por disciplina (acerto recente dos últimos 90 dias), assuntos fracos, em progresso e dominados, tempo por semana, cronograma, padrões de erro e alertas, redação por banca (média, critério mais fraco, problemas recorrentes), discursivas, simulados e cartões. Baixe como `ficha_do_aluno.md` ou copie.
+- **Pacote para IA:** a ficha + os erros mais recentes (5 a 30) com a questão de origem, em texto pronto para colar numa conversa com um tutor de IA.
+- **Anki (.apkg):** em Cartões › Anki, o botão "Baixar pacote do Anki (.apkg)" gera um baralho MedTrack 2027 com um subbaralho por disciplina; os cartões entram como novos, Markdown vira formatação e o LaTeX vira fórmula do Anki. Exportar de novo atualiza os mesmos cartões no Anki em vez de duplicar. Testado importando no Anki 26.11.
+- **IA com a API do Claude:** "Explicar com IA" no caderno de erros e depois de responder uma questão, e "Gerar questões autorais do assunto" no erro (você escolhe quais vão para o banco; entram como AUTORAL, com a etiqueta IA e a origem "Gerada com IA"). A chave da API é sua, criada no Console da Anthropic, e fica só no aparelho (localStorage), fora do banco, do backup e da ficha. Cada uso é cobrado na sua conta da API; o modelo (Opus 5.6, Sonnet 5.6 ou Haiku 5.5) se escolhe em Ajustes.
+- **Sincronização na nuvem:** ainda não; depende da escolha do serviço.
+
 ## Usar no dia a dia
 
 Abra o endereço do app (ver "Publicar") e instale:
@@ -60,7 +68,7 @@ Celular e PC guardam dados separados. Para levar de um para o outro: Ajustes ›
 ```bash
 npm install
 npm run dev        # abre em http://localhost:5173
-npm test           # 84 testes (agenda, Anki, backup, fila do dia, questões, simulados, estatísticas, cronograma, timer, redação e fluxo das telas)
+npm test           # 104 testes (agenda, Anki e .apkg, backup, fila do dia, questões, simulados, estatísticas, cronograma, timer, redação, ficha, IA e fluxo das telas)
 npm run build      # gera a pasta dist/, pronta para publicar
 npm run preview    # testa o build localmente
 ```
@@ -80,7 +88,7 @@ O app usa caminhos relativos e rotas com `#`, então funciona em qualquer subpas
 src/
   app/        rotas, navegação, abertura (cópia automática)
   modules/    telas: hoje, plano (cronograma e timer), flashcards, questões, erros, estatísticas, assuntos, ajustes
-  domain/     lógica pura com testes: srs (FSRS), anki, backup, hoje (fila), questões, simulados, estatísticas, plano, timer, escrita (redação e discursivas), tempo
+  domain/     lógica pura com testes: srs (FSRS), anki, backup, hoje (fila), questões, simulados, estatísticas, plano, timer, escrita (redação e discursivas), ficha, ia (pedidos e respostas), tempo
   db/         esquema Dexie (IndexedDB) e tipos
   ui/         componentes, Markdown/LaTeX, catálogo
 ```

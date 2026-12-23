@@ -5,7 +5,8 @@ import { escreverCsvAnki, escreverTextoAnki, lerTextoAnki } from '../../domain/a
 import { importarCartoes } from '../../domain/cartoes'
 import { idsDoAssunto, passaFiltro } from '../../domain/revisao'
 import { chaveDia } from '../../domain/tempo'
-import { baixarArquivo } from '../../ui/arquivos'
+import { baixarArquivo, baixarBytes } from '../../ui/arquivos'
+import { montarApkg } from '../../ui/apkg'
 import { useCatalogo } from '../../ui/catalogo'
 import { AreaTexto, Botao, Cartao, Pagina } from '../../ui/componentes'
 import { SeletorAssunto, SeletorVestibulares } from '../../ui/SeletorAssunto'
@@ -53,6 +54,7 @@ function Exportar() {
   const cat = useCatalogo()
   const [f, setF] = useState<{ disciplinaId: string | null; assuntoId: string | null }>({ disciplinaId: null, assuntoId: null })
   const [copiado, setCopiado] = useState(false)
+  const [apkg, setApkg] = useState<'parado' | 'gerando' | string>('parado')
   const cartoes = useLiveQuery(() => db.cartoes.toArray(), []) ?? []
   const lista = useMemo(() => {
     const af = f.assuntoId ? idsDoAssunto(f.assuntoId, cat.assuntos) : null
@@ -67,6 +69,23 @@ function Exportar() {
       <h2 className="mb-2 text-lg font-bold">Exportar</h2>
       <SeletorAssunto permitirTodas disciplinaId={f.disciplinaId} assuntoId={f.assuntoId} onChange={setF} />
       <p className="mb-2 text-sm">{lista.length} cartão(ões) selecionados</p>
+      <Botao
+        className="mb-2 w-full"
+        disabled={!lista.length || apkg === 'gerando'}
+        onClick={async () => {
+          setApkg('gerando')
+          try {
+            const bytes = await montarApkg(comTags().map((c) => ({ id: c.id, frente: c.frente, verso: c.verso, tags: c.tags, baralho: c.disciplinaId ? cat.discPorId.get(c.disciplinaId)?.nome ?? 'Geral' : 'Geral' })))
+            baixarBytes(`${nomeBase}.apkg`, bytes, 'application/apkg')
+            setApkg('parado')
+          } catch {
+            setApkg('Não consegui gerar o arquivo .apkg. Tente de novo ou use o CSV.')
+          }
+        }}
+      >
+        {apkg === 'gerando' ? 'Gerando .apkg…' : 'Baixar pacote do Anki (.apkg)'}
+      </Botao>
+      {apkg !== 'parado' && apkg !== 'gerando' && <p className="mb-2 text-sm text-red-700 dark:text-red-300">{apkg}</p>}
       <div className="grid gap-2 sm:grid-cols-3">
         <Botao variante="secundario" disabled={!lista.length} onClick={() => baixarArquivo(`${nomeBase}.txt`, escreverTextoAnki(lista))}>Baixar texto</Botao>
         <Botao variante="secundario" disabled={!lista.length} onClick={() => baixarArquivo(`${nomeBase}.csv`, escreverCsvAnki(comTags()), 'text/csv')}>Baixar CSV (Anki)</Botao>
@@ -78,7 +97,7 @@ function Exportar() {
           {copiado ? 'Copiado' : 'Copiar texto'}
         </Botao>
       </div>
-      <p className="mt-2 text-xs text-slate-500">No Anki: Arquivo › Importar e escolha o CSV. A disciplina e o assunto viram etiquetas.</p>
+      <p className="mt-2 text-xs text-slate-500">No Anki: Arquivo › Importar e escolha o .apkg (ou o CSV). O .apkg cria o baralho MedTrack 2027 com um subbaralho por disciplina; os cartões entram como novos e o assunto vira etiqueta. Exportar de novo atualiza os mesmos cartões no Anki, sem duplicar.</p>
     </Cartao>
   )
 }

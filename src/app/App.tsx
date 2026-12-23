@@ -3,6 +3,7 @@ import { useAplicarAparencia } from '../ui/ajustes'
 import { HojePage } from '../modules/hoje/HojePage'
 import { CartoesPage } from '../modules/flashcards/CartoesPage'
 import { CartaoEditor } from '../modules/flashcards/CartaoEditor'
+import { FichaPage } from '../modules/ficha/FichaPage'
 import { AnkiPage } from '../modules/flashcards/AnkiPage'
 import { RevisarPage } from '../modules/flashcards/RevisarPage'
 import { ErrosPage } from '../modules/erros/ErrosPage'
@@ -72,6 +73,7 @@ export function App() {
         <Route path="/cartoes" element={<CartoesPage />} />
         <Route path="/cartoes/novo" element={<CartaoEditor />} />
         <Route path="/cartoes/anki" element={<AnkiPage />} />
+        <Route path="/ficha" element={<FichaPage />} />
         <Route path="/cartoes/:id" element={<CartaoEditor />} />
         <Route path="/revisar" element={<RevisarPage />} />
         <Route path="/erros" element={<ErrosPage />} />
