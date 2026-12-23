@@ -97,7 +97,7 @@ function Vestibulares() {
   const agora = Date.now()
   return (
     <>
-      <p className="mb-3 text-sm text-slate-500">Preencha a data de cada prova quando o edital sair. As provas com data aparecem na contagem regressiva da tela Hoje.</p>
+      <p className="mb-3 text-sm text-slate-500">Preencha a data de cada prova quando o edital sair; as provas com data aparecem na contagem regressiva da tela Hoje. Os minutos por questão (duração da prova dividida pelo número de questões) entram nas estatísticas de tempo.</p>
       {vestibulares.map((v) => (
         <Cartao key={v.id} className="mb-2">
           <div className="flex flex-wrap items-center gap-3">
@@ -116,6 +116,19 @@ function Vestibulares() {
             />
             {v.dataProva && <span className="whitespace-nowrap text-sm text-slate-500">{Math.max(0, diasAte(v.dataProva, agora))} dias</span>}
           </div>
+          <label className="mt-2 flex items-center gap-3 text-sm">
+            <span className="flex-1 text-slate-600 dark:text-slate-300">Minutos por questão na prova (pelo edital)</span>
+            <Entrada
+              type="number"
+              step="0.1"
+              min={0}
+              inputMode="decimal"
+              className="max-w-24"
+              aria-label={`Minutos por questão ${v.nome}`}
+              value={v.minutosPorQuestao ?? ''}
+              onChange={(e) => db.vestibulares.update(v.id, { minutosPorQuestao: e.target.value ? Number(e.target.value) : null, atualizadoEm: Date.now() })}
+            />
+          </label>
         </Cartao>
       ))}
       <NovoItem placeholder="Outro vestibular" onAdd={(nome) => db.vestibulares.add({ ...novaBase(), nome: nome.trim(), dataProva: null, ativo: true })} />

@@ -14,6 +14,7 @@ import { QuestaoEditor } from '../modules/questoes/QuestaoEditor'
 import { ResolverPage } from '../modules/questoes/ResolverPage'
 import { SimuladoNovoPage } from '../modules/questoes/SimuladoNovoPage'
 import { SimuladoPage } from '../modules/questoes/SimuladoPage'
+import { EstatisticasPage } from '../modules/estatisticas/EstatisticasPage'
 
 const ICONES: Record<string, string> = {
   hoje: 'M3 12l9-9 9 9M5 10v10h5v-6h4v6h5V10',
@@ -74,6 +75,7 @@ export function App() {
         <Route path="/questoes/:id" element={<QuestaoEditor />} />
         <Route path="/simulados/novo" element={<SimuladoNovoPage />} />
         <Route path="/simulados/:id" element={<SimuladoPage />} />
+        <Route path="/estatisticas" element={<EstatisticasPage />} />
         <Route path="/assuntos" element={<AssuntosPage />} />
         <Route path="/ajustes" element={<AjustesPage />} />
         <Route path="*" element={<HojePage />} />

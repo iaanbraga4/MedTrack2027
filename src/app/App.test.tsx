@@ -153,3 +153,31 @@ describe('fase 2: questões', () => {
     expect(screen.getByText('100%')).toBeTruthy()
   })
 })
+
+describe('fase 3: estatísticas e painel', () => {
+  it('mostra a semana na tela Hoje e as estatísticas com o histórico dos testes anteriores', async () => {
+    const user = userEvent.setup()
+    window.location.hash = '#/'
+    render(<App />)
+    expect(await screen.findByText('Sua semana')).toBeTruthy()
+    expect(screen.getByText(/dias? seguidos?/)).toBeTruthy()
+
+    await user.click(screen.getByText('Ver estatísticas'))
+    expect(await screen.findByText('Evolução por semana')).toBeTruthy()
+    expect(screen.getByText('Mapa de domínio')).toBeTruthy()
+    expect(screen.getByText('Por banca')).toBeTruthy()
+    // questões dos testes anteriores: ENEM errada e depois certa no simulado
+    expect(await screen.findByText('ENEM')).toBeTruthy()
+    expect(screen.getByText('Padrões de erro')).toBeTruthy()
+    await user.click(screen.getByText('Tudo'))
+    expect(screen.getByText(/registro\(s\) no caderno no total/)).toBeTruthy()
+
+    // minutos por questão no vestibular liga a comparação de tempo
+    window.location.hash = '#/assuntos'
+    await user.click(await screen.findByText('Vestibulares'))
+    const campo = await screen.findByLabelText('Minutos por questão ENEM (SiSU)')
+    await user.type(campo, '3')
+    window.location.hash = '#/estatisticas'
+    expect(await screen.findByText('ENEM (SiSU)')).toBeTruthy()
+  })
+})

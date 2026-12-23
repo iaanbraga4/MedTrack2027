@@ -19,6 +19,13 @@ App pessoal de estudos para o vestibular de Medicina: flashcards com repetição
 - **Simulados:** filtros por banca, instituição, assunto, dificuldade e situação (inéditas, erradas), quantidade e tempo (sem limite, por questão ou total). Dá para pausar e continuar; o tempo esgotado entrega sozinho. Resultado com acertos, aproveitamento (estimativa), tempo médio contra o tempo disponível e desempenho por disciplina.
 - **Escolha das questões:** primeiro as inéditas, depois as que você errou por último, depois as já acertadas.
 
+## Fase 3 (pronta)
+
+- **Estatísticas** (Hoje › Ver estatísticas, ou Ajustes): taxa de acerto geral, por disciplina, assunto e banca, evolução semanal (12 semanas), retenção nos cartões, tempo médio por questão, simulados com aproveitamento (rotulado como estimativa) e padrões de erro por disciplina. Período de 30 dias, 90 dias ou tudo; só questões ou questões + cartões.
+- **Mapa de domínio:** cada assunto fica fraco (abaixo de 60%), em progresso ou dominado (a partir de 85%), pelo desempenho dos últimos 90 dias com meia-vida de 14 dias, e só com pelo menos 3 respostas recentes. Subassuntos contam no assunto.
+- **Tempo contra a prova:** preencha os minutos por questão de cada vestibular (pelo edital) e o app compara com o seu tempo médio nas questões daquela banca.
+- **Painel na tela Hoje:** sequência de dias estudados, tempo da semana por disciplina e alertas (disciplina parada há 7 dias ou mais; o mesmo tipo de erro 3 vezes em 30 dias na mesma disciplina).
+
 ## Usar no dia a dia
 
 Abra o endereço do app (ver "Publicar") e instale:
@@ -34,7 +41,7 @@ Celular e PC guardam dados separados. Para levar de um para o outro: Ajustes ›
 ```bash
 npm install
 npm run dev        # abre em http://localhost:5173
-npm test           # 44 testes (agenda, Anki, backup, fila do dia, questões, simulados e fluxo das telas)
+npm test           # 59 testes (agenda, Anki, backup, fila do dia, questões, simulados, estatísticas e fluxo das telas)
 npm run build      # gera a pasta dist/, pronta para publicar
 npm run preview    # testa o build localmente
 ```
@@ -53,8 +60,8 @@ O app usa caminhos relativos e rotas com `#`, então funciona em qualquer subpas
 ```
 src/
   app/        rotas, navegação, abertura (cópia automática)
-  modules/    telas: hoje, flashcards, erros, assuntos, ajustes
-  domain/     lógica pura com testes: srs (FSRS), anki, backup, hoje (fila), tempo
+  modules/    telas: hoje, flashcards, questões, erros, estatísticas, assuntos, ajustes
+  domain/     lógica pura com testes: srs (FSRS), anki, backup, hoje (fila), questões, simulados, estatísticas, tempo
   db/         esquema Dexie (IndexedDB) e tipos
   ui/         componentes, Markdown/LaTeX, catálogo
 ```

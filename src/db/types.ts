@@ -27,6 +27,8 @@ export interface Vestibular extends Base {
   /** 'AAAA-MM-DD' ou null quando a data ainda não foi preenchida. */
   dataProva: string | null
   ativo: boolean
+  /** minutos por questão na prova real (o Ian preenche pelo edital); usado nas estatísticas */
+  minutosPorQuestao?: number | null
 }
 
 export type OrigemCartao = 'manual' | 'erro' | 'importado'

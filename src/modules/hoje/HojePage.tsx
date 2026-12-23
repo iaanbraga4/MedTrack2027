@@ -7,6 +7,7 @@ import { diasAte } from '../../domain/tempo'
 import { useAjustes } from '../../ui/ajustes'
 import { useCatalogo } from '../../ui/catalogo'
 import { BotaoLink, Cartao, Pagina } from '../../ui/componentes'
+import { PainelSemana } from './PainelSemana'
 
 function saudacao() {
   const h = Number(new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', hour: 'numeric', hourCycle: 'h23' }).format(new Date()))
@@ -70,6 +71,8 @@ export function HojePage() {
           <BotaoLink to="/ajustes" variante="secundario" className="w-full">Fazer backup agora</BotaoLink>
         </Cartao>
       )}
+
+      <PainelSemana />
 
       <Cartao className="mb-4">
         <h2 className="mb-2 text-lg font-bold">Contagem regressiva</h2>

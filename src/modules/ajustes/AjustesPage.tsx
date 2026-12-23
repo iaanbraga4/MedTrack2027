@@ -56,7 +56,10 @@ export function AjustesPage() {
 
   return (
     <Pagina titulo="Ajustes">
-      <BotaoLink to="/assuntos" variante="secundario" className="mb-4 w-full">Disciplinas, assuntos e vestibulares</BotaoLink>
+      <div className="mb-4 grid gap-2 sm:grid-cols-2">
+        <BotaoLink to="/assuntos" variante="secundario">Disciplinas, assuntos e vestibulares</BotaoLink>
+        <BotaoLink to="/estatisticas" variante="secundario">Estatísticas</BotaoLink>
+      </div>
       <Cartao className="mb-4">
         <h2 className="mb-3 text-lg font-bold">Aparência</h2>
         <div className="mb-3 grid grid-cols-2 gap-2">
