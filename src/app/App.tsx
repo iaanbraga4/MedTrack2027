@@ -9,12 +9,17 @@ import { ErrosPage } from '../modules/erros/ErrosPage'
 import { ErroEditor } from '../modules/erros/ErroEditor'
 import { AssuntosPage } from '../modules/assuntos/AssuntosPage'
 import { AjustesPage } from '../modules/ajustes/AjustesPage'
+import { QuestoesPage } from '../modules/questoes/QuestoesPage'
+import { QuestaoEditor } from '../modules/questoes/QuestaoEditor'
+import { ResolverPage } from '../modules/questoes/ResolverPage'
+import { SimuladoNovoPage } from '../modules/questoes/SimuladoNovoPage'
+import { SimuladoPage } from '../modules/questoes/SimuladoPage'
 
 const ICONES: Record<string, string> = {
   hoje: 'M3 12l9-9 9 9M5 10v10h5v-6h4v6h5V10',
   cartoes: 'M4 6h12v12H4zM8 3h12v12',
   erros: 'M5 4h11l3 3v13H5zM9 10h6M9 14h6',
-  assuntos: 'M4 6h16M4 12h10M4 18h7',
+  questoes: 'M9 9a3 3 0 115 2c-1 .7-2 1.3-2 3M12 18h.01M4 4h16v16H4z',
   ajustes: 'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2',
 }
 
@@ -41,8 +46,8 @@ function Navegacao() {
       <div className="mx-auto flex max-w-2xl">
         <ItemNav to="/" rotulo="Hoje" icone="hoje" />
         <ItemNav to="/cartoes" rotulo="Cartões" icone="cartoes" />
+        <ItemNav to="/questoes" rotulo="Questões" icone="questoes" />
         <ItemNav to="/erros" rotulo="Erros" icone="erros" />
-        <ItemNav to="/assuntos" rotulo="Assuntos" icone="assuntos" />
         <ItemNav to="/ajustes" rotulo="Ajustes" icone="ajustes" />
       </div>
     </nav>
@@ -63,6 +68,12 @@ export function App() {
         <Route path="/erros" element={<ErrosPage />} />
         <Route path="/erros/novo" element={<ErroEditor />} />
         <Route path="/erros/:id" element={<ErroEditor />} />
+        <Route path="/questoes" element={<QuestoesPage />} />
+        <Route path="/questoes/nova" element={<QuestaoEditor />} />
+        <Route path="/questoes/resolver" element={<ResolverPage />} />
+        <Route path="/questoes/:id" element={<QuestaoEditor />} />
+        <Route path="/simulados/novo" element={<SimuladoNovoPage />} />
+        <Route path="/simulados/:id" element={<SimuladoPage />} />
         <Route path="/assuntos" element={<AssuntosPage />} />
         <Route path="/ajustes" element={<AjustesPage />} />
         <Route path="*" element={<HojePage />} />

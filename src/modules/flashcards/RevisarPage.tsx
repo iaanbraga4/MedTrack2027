@@ -1,3 +1,4 @@
+import { useLiveQuery } from 'dexie-react-hooks'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { db } from '../../db/db'
@@ -9,6 +10,7 @@ import { formatarIntervalo, NOTAS, OPCOES_PADRAO, previsoes, type Nota, type Opc
 import { useCatalogo } from '../../ui/catalogo'
 import { Botao, BotaoLink, Cartao, Etiqueta, Pagina } from '../../ui/componentes'
 import { Markdown, resumo } from '../../ui/Markdown'
+import { AreaResposta, Enunciado } from '../questoes/QuestaoView'
 
 const CORES_NOTA: Record<Nota, string> = {
   1: 'bg-red-600 hover:bg-red-500',
@@ -47,6 +49,7 @@ function Conteudo({ item, ctx, virado }: { item: ItemAgenda; ctx: Contexto; vira
         {e.disciplinaId && <Etiqueta cor={cat.discPorId.get(e.disciplinaId)?.cor}>{cat.caminho(e.disciplinaId, e.assuntoId)}</Etiqueta>}
         <Etiqueta>{rotuloOrigem(e.origem)}</Etiqueta>
       </div>
+      {e.questaoId && <QuestaoDoErro questaoId={e.questaoId} />}
       {e.raciocinioIncorreto.trim() && (
         <>
           <p className="text-sm font-semibold text-slate-500">Seu raciocínio errado</p>
@@ -67,6 +70,17 @@ function Conteudo({ item, ctx, virado }: { item: ItemAgenda; ctx: Contexto; vira
         </>
       )}
     </>
+  )
+}
+
+function QuestaoDoErro({ questaoId }: { questaoId: string }) {
+  const q = useLiveQuery(() => db.questoes.get(questaoId), [questaoId])
+  if (!q || q.excluidoEm) return null
+  return (
+    <details className="mb-3 rounded-xl bg-slate-100 p-3 dark:bg-slate-800">
+      <summary className="cursor-pointer font-semibold">Ver a questão</summary>
+      <div className="mt-2"><Enunciado q={q} /><AreaResposta q={q} resposta="" corrigida /></div>
+    </details>
   )
 }
 

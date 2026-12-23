@@ -5,11 +5,12 @@ import { salvarAjuste } from '../../domain/ajustes'
 import { apagarTudo, importarBackup, montarBackup, nomeArquivoBackup, validarBackup, type ModoImportacao, type Validacao } from '../../domain/backup/backup'
 import { useAjustes } from '../../ui/ajustes'
 import { baixarArquivo } from '../../ui/arquivos'
-import { Botao, Cartao, Pagina, Rotulo, Selecao } from '../../ui/componentes'
+import { Botao, BotaoLink, Cartao, Pagina, Rotulo, Selecao } from '../../ui/componentes'
 
 const NOMES: Record<string, string> = {
   disciplinas: 'disciplinas', assuntos: 'assuntos', vestibulares: 'vestibulares', cartoes: 'cartões',
   agenda: 'itens na agenda', registrosRevisao: 'revisões feitas', erros: 'erros', ajustes: 'ajustes',
+  questoes: 'questões', tentativas: 'respostas a questões', simulados: 'simulados',
 }
 
 function dataHora(ms: number) {
@@ -55,6 +56,7 @@ export function AjustesPage() {
 
   return (
     <Pagina titulo="Ajustes">
+      <BotaoLink to="/assuntos" variante="secundario" className="mb-4 w-full">Disciplinas, assuntos e vestibulares</BotaoLink>
       <Cartao className="mb-4">
         <h2 className="mb-3 text-lg font-bold">Aparência</h2>
         <div className="mb-3 grid grid-cols-2 gap-2">
@@ -84,6 +86,14 @@ export function AjustesPage() {
       </Cartao>
 
       <Cartao className="mb-4">
+        <h2 className="mb-3 text-lg font-bold">Questões</h2>
+        <label className="flex min-h-11 items-center gap-3">
+          <input type="checkbox" className="h-5 w-5 accent-teal-600" checked={a.erroAutomatico} onChange={(e) => salvarAjuste(db, 'erroAutomatico', e.target.checked)} />
+          Questão errada vai direto para o caderno de erros (pré-preenchida)
+        </label>
+      </Cartao>
+
+      <Cartao className="mb-4">
         <h2 className="mb-1 text-lg font-bold">Backup</h2>
         <p className="mb-3 text-sm text-slate-500">
           {a.ultimoExport ? `Último backup exportado em ${dataHora(a.ultimoExport)}.` : 'Você ainda não exportou nenhum backup.'} Os dados ficam só neste aparelho; o arquivo é a sua garantia.
@@ -103,7 +113,7 @@ export function AjustesPage() {
           <div className="mt-3 rounded-xl bg-slate-100 p-3 dark:bg-slate-800">
             <p className="mb-2 text-sm">
               Backup de {dataHora(Date.parse(validacao.dados.exportadoEm))}:{' '}
-              {TABELAS.filter((t) => ['cartoes', 'erros', 'assuntos', 'registrosRevisao'].includes(t)).map((t) => `${validacao.resumo[t]} ${NOMES[t]}`).join(', ')}.
+              {TABELAS.filter((t) => ['cartoes', 'erros', 'questoes', 'assuntos', 'registrosRevisao'].includes(t)).map((t) => `${validacao.resumo[t]} ${NOMES[t]}`).join(', ')}.
             </p>
             <div className="grid grid-cols-2 gap-2">
               <Botao variante="perigo" onClick={() => importar('substituir')}>Substituir tudo</Botao>
@@ -136,7 +146,7 @@ export function AjustesPage() {
 
       <Cartao className="mb-4 border-red-300 dark:border-red-900">
         <h2 className="mb-1 text-lg font-bold">Apagar dados</h2>
-        <p className="mb-3 text-sm text-slate-500">Apaga cartões, erros, assuntos e histórico deste aparelho. As cópias automáticas continuam.</p>
+        <p className="mb-3 text-sm text-slate-500">Apaga cartões, questões, erros, assuntos e histórico deste aparelho. As cópias automáticas continuam.</p>
         <Botao
           variante="perigo"
           className="w-full"

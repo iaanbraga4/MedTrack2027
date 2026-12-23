@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 // Teste de fumaça das telas: percorre o fluxo diário como o Ian faria.
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { App } from './App'
 import { db } from '../db/db'
 
@@ -12,6 +12,7 @@ beforeAll(async () => {
   await db.open()
 })
 afterAll(() => vi.restoreAllMocks())
+afterEach(() => cleanup())
 
 async function irPara(user: ReturnType<typeof userEvent.setup>, rotulo: string) {
   const nav = screen.getByRole('navigation')
@@ -67,7 +68,7 @@ describe('fluxo diário', () => {
     await user.click(screen.getByText('FUVEST · 2025'))
     await user.click(await screen.findByText('Salvar e gerar flashcard'))
     expect(await screen.findByText('Editar cartão')).toBeTruthy()
-    expect((screen.getByLabelText(/Resposta/) as HTMLTextAreaElement).value).toContain('pH igual a menos log de H+')
+    await waitFor(() => expect((screen.getByLabelText(/Resposta/) as HTMLTextAreaElement).value).toContain('pH igual a menos log de H+'))
 
     // Importar do Anki
     await irPara(user, 'Cartões')
@@ -81,8 +82,9 @@ describe('fluxo diário', () => {
     await irPara(user, 'Cartões')
     expect(await screen.findByText('4 cartão(ões)')).toBeTruthy()
 
-    // Assuntos: criar um assunto em Biologia
-    await irPara(user, 'Assuntos')
+    // Assuntos (dentro de Ajustes): criar um assunto em Biologia
+    await irPara(user, 'Ajustes')
+    await user.click(await screen.findByText('Disciplinas, assuntos e vestibulares'))
     await user.click(await screen.findByText('Biologia'))
     await user.type(screen.getByPlaceholderText('Novo assunto de Biologia'), 'Citologia')
     await user.click(screen.getAllByRole('button', { name: 'Adicionar' })[0])
@@ -94,5 +96,60 @@ describe('fluxo diário', () => {
     expect(screen.getByText('Fonte 100%')).toBeTruthy()
     await user.click(screen.getByLabelText('Aumentar fonte'))
     expect(await screen.findByText('Fonte 105%')).toBeTruthy()
+  })
+})
+
+describe('fase 2: questões', () => {
+  it('cadastra questão, resolve errando (vai para o caderno) e faz um simulado', async () => {
+    const user = userEvent.setup()
+    window.location.hash = '#/questoes'
+    sessionStorage.clear()
+    render(<App />)
+
+    await user.click(await screen.findByText('+ Nova'))
+    await user.type(await screen.findByLabelText(/^Enunciado/), 'Qual gás é produzido na fotossíntese?')
+    await user.type(screen.getByLabelText('Alternativa A'), 'Gás carbônico')
+    await user.type(screen.getByLabelText('Alternativa B'), 'Oxigênio')
+    await user.type(screen.getByLabelText('Alternativa C'), 'Nitrogênio')
+    await user.click(screen.getByLabelText('Gabarito B'))
+    await user.type(screen.getByLabelText('Banca'), 'ENEM')
+    await user.type(screen.getByLabelText('Ano'), '2023')
+    await waitFor(() => expect(screen.getAllByRole('option', { name: 'Biologia' }).length).toBeGreaterThan(0))
+    await user.selectOptions(screen.getByLabelText('Disciplina'), 'Biologia')
+    await user.click(screen.getByRole('button', { name: 'Salvar' }))
+    expect(await screen.findByText('1 questão(ões)')).toBeTruthy()
+    expect(screen.getByText('inédita')).toBeTruthy()
+
+    // Resolver errando
+    await user.click(screen.getByText('Resolver 10'))
+    expect(await screen.findByText('Questão 1 de 1')).toBeTruthy()
+    await user.click(screen.getByRole('radio', { name: /Gás carbônico/ }))
+    await user.click(screen.getByText('Tenho certeza'))
+    await user.click(screen.getByRole('button', { name: 'Responder' }))
+    expect(await screen.findByText(/^Errou/)).toBeTruthy()
+    expect(screen.getByText('Gabarito: B')).toBeTruthy()
+    expect(screen.getByText(/Foi para o caderno de erros/)).toBeTruthy()
+    await user.click(screen.getByText('Ver resultado do bloco'))
+    expect(await screen.findByText('Bloco concluído')).toBeTruthy()
+    expect(screen.getByText('0/1')).toBeTruthy()
+
+    // Erro aparece no caderno com a origem da questão
+    await irPara(user, 'Erros')
+    expect(await screen.findByText('ENEM · 2023')).toBeTruthy()
+
+    // Simulado
+    await irPara(user, 'Questões')
+    await user.click(await screen.findByText('Simulados'))
+    await user.click(await screen.findByText('+ Novo simulado'))
+    await user.click(await screen.findByText('Sem limite'))
+    await waitFor(() => expect(screen.getByRole('button', { name: /Começar simulado \(1\)/ })).toBeTruthy())
+    await user.click(screen.getByRole('button', { name: /Começar simulado/ }))
+    expect(await screen.findByText('0/1 respondidas')).toBeTruthy()
+    await user.click(screen.getByRole('radio', { name: /Oxigênio/ }))
+    expect(await screen.findByText('1/1 respondidas')).toBeTruthy()
+    await user.click(screen.getByText('Entregar simulado'))
+    expect(await screen.findByText('1/1')).toBeTruthy()
+    expect(screen.getByText('aproveitamento (estimativa)')).toBeTruthy()
+    expect(screen.getByText('100%')).toBeTruthy()
   })
 })

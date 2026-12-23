@@ -123,3 +123,67 @@ export interface Snapshot {
   criadoEm: number
   conteudo: string
 }
+
+// ---------- Fase 2: banco de questões e simulados ----------
+
+export type TipoQuestao = 'objetiva' | 'discursiva'
+export type Dificuldade = 1 | 2 | 3 // fácil, média, difícil
+
+export interface Alternativa {
+  letra: string
+  texto: string
+}
+
+export interface Questao extends Base {
+  enunciado: string
+  /** imagens do enunciado como data URL (entram no backup JSON) */
+  imagens: string[]
+  tipo: TipoQuestao
+  alternativas: Alternativa[]
+  /** letra correta (objetiva) */
+  gabarito: string | null
+  /** resposta esperada (discursiva) */
+  respostaEsperada: string
+  resolucao: string
+  origem: OrigemQuestao
+  disciplinaId: string | null
+  assuntoId: string | null
+  dificuldade: Dificuldade
+  tags: string[]
+}
+
+/** certa / parcial (só discursiva) / errada */
+export type Resultado = 'certa' | 'parcial' | 'errada'
+export type Confianca = 1 | 2 | 3 // baixa, média, alta
+
+export interface Tentativa extends Base {
+  questaoId: string
+  simuladoId: string | null
+  /** letra marcada ou texto da discursiva; '' = em branco */
+  resposta: string
+  resultado: Resultado
+  tempoMs: number
+  confianca: Confianca | null
+  respondidaEm: number
+  erroId: string | null
+}
+
+export interface RespostaSimulado {
+  resposta: string
+  confianca: Confianca | null
+  tempoMs: number
+  /** autoavaliação da discursiva, feita na correção */
+  resultado?: Resultado
+}
+
+export interface Simulado extends Base {
+  nome: string
+  questaoIds: string[]
+  /** null = sem limite */
+  tempoLimiteMin: number | null
+  iniciadoEm: number
+  finalizadoEm: number | null
+  respostas: Record<string, RespostaSimulado>
+  /** índice da questão aberta (para continuar de onde parou) */
+  atual: number
+}

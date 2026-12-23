@@ -4,7 +4,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { db } from '../../db/db'
 import { TIPOS_ERRO, type TipoErro } from '../../db/types'
 import { atualizarErro, criarErro, excluirErro, gerarFlashcardDoErro, validarErro, type DadosErro } from '../../domain/erros'
-import { AreaTexto, Botao, Entrada, Pagina, Rotulo, Selecao } from '../../ui/componentes'
+import { AreaTexto, Botao, Pagina, Rotulo, Selecao } from '../../ui/componentes'
+import { OrigemCampos } from '../../ui/OrigemCampos'
 import { SeletorAssunto } from '../../ui/SeletorAssunto'
 
 const VAZIO: DadosErro = {
@@ -26,13 +27,10 @@ export function ErroEditor() {
 
   useEffect(() => {
     if (existente) {
-      const { disciplinaId, assuntoId, origem, tipoErro, raciocinioIncorreto, raciocinioCorreto, estrategia } = existente
-      setD({ disciplinaId, assuntoId, origem, tipoErro, raciocinioIncorreto, raciocinioCorreto, estrategia })
+      const { disciplinaId, assuntoId, origem, tipoErro, raciocinioIncorreto, raciocinioCorreto, estrategia, questaoId } = existente
+      setD({ disciplinaId, assuntoId, origem, tipoErro, raciocinioIncorreto, raciocinioCorreto, estrategia, questaoId })
     }
   }, [existente?.id]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  const o = d.origem
-  const setO = (p: Partial<DadosErro['origem']>) => setD({ ...d, origem: { ...o, ...p } })
 
   async function salvar(): Promise<string | null> {
     const p = validarErro(d)
@@ -56,24 +54,7 @@ export function ErroEditor() {
     <Pagina titulo={id ? 'Editar erro' : 'Registrar erro'}>
       <SeletorAssunto disciplinaId={d.disciplinaId} assuntoId={d.assuntoId} onChange={(v) => setD({ ...d, ...v })} />
 
-      <fieldset className="mb-3 rounded-2xl border border-slate-200 p-3 dark:border-slate-800">
-        <legend className="px-1 text-sm font-semibold">Origem da questão (obrigatória)</legend>
-        <div className="mb-3 grid grid-cols-2 gap-2">
-          {(['oficial', 'autoral'] as const).map((t) => (
-            <button key={t} type="button" onClick={() => setO({ tipo: t })}
-              className={`min-h-11 rounded-xl border font-semibold ${o.tipo === t ? (t === 'autoral' ? 'border-amber-500 bg-amber-400 text-black' : 'border-teal-600 bg-teal-600 text-white') : 'border-slate-300 dark:border-slate-700'}`}>
-              {t === 'oficial' ? 'Prova oficial' : 'AUTORAL'}
-            </button>
-          ))}
-        </div>
-        {o.tipo === 'autoral' && <p className="mb-2 text-xs text-amber-600 dark:text-amber-400">Questão criada por você, professor ou IA. Fica marcada como AUTORAL e nunca é tratada como oficial.</p>}
-        <div className="grid grid-cols-2 gap-x-3">
-          <Rotulo texto="Banca"><Entrada value={o.banca} onChange={(e) => setO({ banca: e.target.value })} placeholder="FUVEST, VUNESP…" /></Rotulo>
-          <Rotulo texto="Instituição"><Entrada value={o.instituicao} onChange={(e) => setO({ instituicao: e.target.value })} placeholder="USP, UNESP…" /></Rotulo>
-          <Rotulo texto="Ano"><Entrada inputMode="numeric" value={o.ano} onChange={(e) => setO({ ano: e.target.value })} placeholder="2025" /></Rotulo>
-          <Rotulo texto="Referência"><Entrada value={o.referencia} onChange={(e) => setO({ referencia: e.target.value })} placeholder="1ª fase, Q37" /></Rotulo>
-        </div>
-      </fieldset>
+      <OrigemCampos valor={d.origem} onChange={(origem) => setD({ ...d, origem })} />
 
       <Rotulo texto="Tipo de erro">
         <Selecao value={d.tipoErro} onChange={(e) => setD({ ...d, tipoErro: e.target.value as TipoErro })}>
@@ -100,6 +81,9 @@ export function ErroEditor() {
           </Botao>
         )}
       </div>
+      {existente?.questaoId && (
+        <p className="mt-4 text-sm"><Link to={`/questoes/${existente.questaoId}`} className="text-teal-700 underline dark:text-teal-300">Ver a questão de origem</Link></p>
+      )}
       {existente && existente.cartaoIds.length > 0 && (
         <p className="mt-4 text-sm">
           Flashcards gerados:{' '}

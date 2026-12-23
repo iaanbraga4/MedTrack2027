@@ -7,6 +7,8 @@ export interface Ajustes {
   retencao: number
   novosPorDia: number
   ultimoExport: number | null
+  /** questão errada já vira registro no caderno de erros */
+  erroAutomatico: boolean
 }
 
 export const AJUSTES_PADRAO: Ajustes = {
@@ -15,6 +17,7 @@ export const AJUSTES_PADRAO: Ajustes = {
   retencao: 0.9,
   novosPorDia: 20,
   ultimoExport: null,
+  erroAutomatico: true,
 }
 
 export async function lerAjustes(db: MedTrackDB): Promise<Ajustes> {

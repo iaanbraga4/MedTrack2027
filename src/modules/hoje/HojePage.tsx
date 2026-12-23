@@ -34,6 +34,7 @@ export function HojePage() {
     .map((v) => ({ ...v, dias: diasAte(v.dataProva!, agora) }))
     .sort((a, b) => a.dias - b.dias)
   const lembrete = resumo && precisaLembreteBackup(ajustes, resumo.temDados, agora)
+  const emAndamento = useLiveQuery(async () => (await db.simulados.toArray()).find((s) => !s.finalizadoEm && s.excluidoEm == null), [])
 
   return (
     <Pagina titulo={`${saudacao()}, Ian`}>
@@ -55,6 +56,13 @@ export function HojePage() {
         )}
       </Cartao>
 
+      {emAndamento && (
+        <Cartao className="mb-4">
+          <p className="mb-2 font-semibold">Simulado em andamento: {emAndamento.nome}</p>
+          <BotaoLink to={`/simulados/${emAndamento.id}`} className="w-full">Continuar simulado</BotaoLink>
+        </Cartao>
+      )}
+
       {lembrete && (
         <Cartao className="mb-4 border-amber-400 dark:border-amber-600">
           <p className="mb-2 font-semibold">{ajustes.ultimoExport ? 'Faz mais de uma semana desde o último backup.' : 'Você ainda não exportou um backup.'}</p>
@@ -66,7 +74,7 @@ export function HojePage() {
       <Cartao className="mb-4">
         <h2 className="mb-2 text-lg font-bold">Contagem regressiva</h2>
         {provas.length === 0 ? (
-          <p className="text-sm text-slate-500">Preencha as datas das provas em Assuntos › Vestibulares quando os editais saírem.</p>
+          <p className="text-sm text-slate-500">Preencha as datas das provas em Ajustes › Disciplinas, assuntos e vestibulares quando os editais saírem.</p>
         ) : (
           <ul className="divide-y divide-slate-200 dark:divide-slate-800">
             {provas.map((p) => (
@@ -79,8 +87,10 @@ export function HojePage() {
         )}
       </Cartao>
 
-      <div className="grid grid-cols-2 gap-2">
+      <BotaoLink to="/questoes/resolver?n=10" variante="secundario" className="mb-2 w-full">Resolver 10 questões</BotaoLink>
+      <div className="grid grid-cols-3 gap-2">
         <BotaoLink to="/cartoes/novo" variante="secundario">+ Cartão</BotaoLink>
+        <BotaoLink to="/questoes/nova" variante="secundario">+ Questão</BotaoLink>
         <BotaoLink to="/erros/novo" variante="secundario">+ Erro</BotaoLink>
       </div>
     </Pagina>

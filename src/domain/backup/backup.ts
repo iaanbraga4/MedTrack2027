@@ -20,6 +20,10 @@ export const esquemaBackup = z.object({
     registrosRevisao: z.array(registro),
     erros: z.array(registro),
     ajustes: z.array(ajuste),
+    // Fase 2 (esquema 2); backups do esquema 1 não têm estas tabelas
+    questoes: z.array(registro).default([]),
+    tentativas: z.array(registro).default([]),
+    simulados: z.array(registro).default([]),
   }),
 })
 
@@ -46,9 +50,10 @@ export type Validacao =
   | { ok: true; dados: ArquivoBackup; resumo: Record<NomeTabela, number> }
   | { ok: false; erro: string }
 
-/** Converte backups de versões antigas do esquema para a atual (por ora só existe a 1). */
+/** Converte backups de versões antigas do esquema para a atual. */
 function migrar(d: ArquivoBackup): ArquivoBackup {
-  return d
+  // esquema 1 → 2: tabelas novas entram vazias (o zod já preencheu com [])
+  return { ...d, versaoEsquema: VERSAO_ESQUEMA }
 }
 
 export function validarBackup(texto: string): Validacao {

@@ -11,6 +11,14 @@ App pessoal de estudos para o vestibular de Medicina: flashcards com repetição
 - **Assuntos:** disciplina › assunto › subassunto e datas dos vestibulares.
 - **Ajustes:** tema, fonte, retenção, novos por dia, backup JSON (exportar, importar substituindo ou mesclando) e cópias automáticas diárias (as 7 últimas).
 
+## Fase 2 (pronta)
+
+- **Banco de questões:** enunciado em texto e/ou imagem (foto ou print), alternativas, gabarito, resposta esperada (discursiva), resolução, banca, instituição, ano, disciplina, assunto, dificuldade e etiquetas. Origem obrigatória; questão AUTORAL fica marcada e nunca passa por oficial.
+- **Resolver:** blocos de questões com cronômetro por questão e por bloco, nível de confiança (Chutei, Em dúvida, Tenho certeza), correção na hora e resolução.
+- **Caderno de erros automático:** errou (ou acertou em parte), o erro entra no caderno já preenchido com a origem, o que você marcou e o gabarito. Dá para desligar em Ajustes.
+- **Simulados:** filtros por banca, instituição, assunto, dificuldade e situação (inéditas, erradas), quantidade e tempo (sem limite, por questão ou total). Dá para pausar e continuar; o tempo esgotado entrega sozinho. Resultado com acertos, aproveitamento (estimativa), tempo médio contra o tempo disponível e desempenho por disciplina.
+- **Escolha das questões:** primeiro as inéditas, depois as que você errou por último, depois as já acertadas.
+
 ## Usar no dia a dia
 
 Abra o endereço do app (ver "Publicar") e instale:
@@ -26,7 +34,7 @@ Celular e PC guardam dados separados. Para levar de um para o outro: Ajustes ›
 ```bash
 npm install
 npm run dev        # abre em http://localhost:5173
-npm test           # 29 testes (agenda, Anki, backup, fila do dia e fluxo das telas)
+npm test           # 44 testes (agenda, Anki, backup, fila do dia, questões, simulados e fluxo das telas)
 npm run build      # gera a pasta dist/, pronta para publicar
 npm run preview    # testa o build localmente
 ```
@@ -35,7 +43,7 @@ npm run preview    # testa o build localmente
 
 A pasta `dist/` é um site estático. Qualquer hospedagem https serve:
 
-- **GitHub Pages:** envie o projeto para um repositório e publique a pasta `dist/` (por exemplo, com a action oficial "Deploy static content to Pages").
+- **GitHub Pages (em uso):** o código fica na branch `main` e o site pronto (conteúdo de `dist/` + `.nojekyll`) na branch `gh-pages`, publicada em https://iaanbraga4.github.io/MedTrack2027/.
 - **Netlify:** arraste a pasta `dist/` na página de deploy manual do Netlify.
 
 O app usa caminhos relativos e rotas com `#`, então funciona em qualquer subpasta sem configuração.
