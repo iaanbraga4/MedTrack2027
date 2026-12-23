@@ -1,0 +1,73 @@
+import { HashRouter, NavLink, Route, Routes } from 'react-router-dom'
+import { useAplicarAparencia } from '../ui/ajustes'
+import { HojePage } from '../modules/hoje/HojePage'
+import { CartoesPage } from '../modules/flashcards/CartoesPage'
+import { CartaoEditor } from '../modules/flashcards/CartaoEditor'
+import { AnkiPage } from '../modules/flashcards/AnkiPage'
+import { RevisarPage } from '../modules/flashcards/RevisarPage'
+import { ErrosPage } from '../modules/erros/ErrosPage'
+import { ErroEditor } from '../modules/erros/ErroEditor'
+import { AssuntosPage } from '../modules/assuntos/AssuntosPage'
+import { AjustesPage } from '../modules/ajustes/AjustesPage'
+
+const ICONES: Record<string, string> = {
+  hoje: 'M3 12l9-9 9 9M5 10v10h5v-6h4v6h5V10',
+  cartoes: 'M4 6h12v12H4zM8 3h12v12',
+  erros: 'M5 4h11l3 3v13H5zM9 10h6M9 14h6',
+  assuntos: 'M4 6h16M4 12h10M4 18h7',
+  ajustes: 'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2',
+}
+
+function ItemNav({ to, rotulo, icone }: { to: string; rotulo: string; icone: string }) {
+  return (
+    <NavLink
+      to={to}
+      end={to === '/'}
+      className={({ isActive }) =>
+        `flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-semibold ${isActive ? 'text-teal-600 dark:text-teal-400' : 'text-slate-500'}`
+      }
+    >
+      <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d={ICONES[icone]} />
+      </svg>
+      {rotulo}
+    </NavLink>
+  )
+}
+
+function Navegacao() {
+  return (
+    <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur dark:border-slate-800 dark:bg-[#0b1220]/95">
+      <div className="mx-auto flex max-w-2xl">
+        <ItemNav to="/" rotulo="Hoje" icone="hoje" />
+        <ItemNav to="/cartoes" rotulo="Cartões" icone="cartoes" />
+        <ItemNav to="/erros" rotulo="Erros" icone="erros" />
+        <ItemNav to="/assuntos" rotulo="Assuntos" icone="assuntos" />
+        <ItemNav to="/ajustes" rotulo="Ajustes" icone="ajustes" />
+      </div>
+    </nav>
+  )
+}
+
+export function App() {
+  useAplicarAparencia()
+  return (
+    <HashRouter>
+      <Routes>
+        <Route path="/" element={<HojePage />} />
+        <Route path="/cartoes" element={<CartoesPage />} />
+        <Route path="/cartoes/novo" element={<CartaoEditor />} />
+        <Route path="/cartoes/anki" element={<AnkiPage />} />
+        <Route path="/cartoes/:id" element={<CartaoEditor />} />
+        <Route path="/revisar" element={<RevisarPage />} />
+        <Route path="/erros" element={<ErrosPage />} />
+        <Route path="/erros/novo" element={<ErroEditor />} />
+        <Route path="/erros/:id" element={<ErroEditor />} />
+        <Route path="/assuntos" element={<AssuntosPage />} />
+        <Route path="/ajustes" element={<AjustesPage />} />
+        <Route path="*" element={<HojePage />} />
+      </Routes>
+      <Navegacao />
+    </HashRouter>
+  )
+}
