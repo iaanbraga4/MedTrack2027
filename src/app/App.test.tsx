@@ -309,3 +309,27 @@ describe('fase 6: ficha, IA e exportações', () => {
     expect(await screen.findByRole('button', { name: 'Baixar pacote do Anki (.apkg)' })).toBeTruthy()
   })
 })
+
+describe('fase 6: sincronização', () => {
+  it('liga a sincronização com repositório e chave guardados só no aparelho', async () => {
+    const user = userEvent.setup()
+    const f = vi.fn(async () => new Response('{}', { status: 401 }))
+    vi.stubGlobal('fetch', f)
+    window.location.hash = '#/ajustes'
+    render(<App />)
+    await user.type(await screen.findByLabelText(/^Repositório/), 'medtrack-dados')
+    await user.type(screen.getByLabelText(/^Chave de acesso do GitHub/), 'github_pat_x')
+    await user.click(screen.getByRole('button', { name: 'Ligar a sincronização' }))
+    expect(await screen.findByText(/dono\/nome/, { selector: 'p' })).toBeTruthy()
+    await user.clear(screen.getByLabelText(/^Repositório/))
+    await user.type(screen.getByLabelText(/^Repositório/), 'https://github.com/iaanbraga4/medtrack-dados')
+    await user.click(screen.getByRole('button', { name: 'Ligar a sincronização' }))
+    expect(await screen.findByText('iaanbraga4/medtrack-dados')).toBeTruthy()
+    expect(await screen.findByText(/recusou a chave/)).toBeTruthy()
+    expect(JSON.stringify(await db.ajustes.toArray())).not.toContain('github_pat_x')
+    expect(String((f.mock.calls[0] as unknown as [string])[0])).toBe('https://api.github.com/repos/iaanbraga4/medtrack-dados/contents/medtrack-dados.json')
+    await user.click(screen.getByRole('button', { name: 'Desligar neste aparelho' }))
+    expect(localStorage.getItem('medtrack-sync')).toBeNull()
+    vi.unstubAllGlobals()
+  })
+})

@@ -85,7 +85,9 @@ export function validarBackup(texto: string): Validacao {
 
 export type ModoImportacao = 'substituir' | 'mesclar'
 
-export async function importarBackup(db: MedTrackDB, dados: ArquivoBackup, modo: ModoImportacao) {
+/** Retorna quantos registros foram gravados. */
+export async function importarBackup(db: MedTrackDB, dados: ArquivoBackup, modo: ModoImportacao): Promise<number> {
+  let gravados = 0
   await db.transaction('rw', TABELAS.map((t) => db.table(t)), async () => {
     for (const t of TABELAS) {
       const tabela = db.table(t)
@@ -93,6 +95,7 @@ export async function importarBackup(db: MedTrackDB, dados: ArquivoBackup, modo:
       if (modo === 'substituir') {
         await tabela.clear()
         await tabela.bulkPut(vindos)
+        gravados += vindos.length
         continue
       }
       // Mesclar: vence o registro alterado por último.
@@ -104,8 +107,10 @@ export async function importarBackup(db: MedTrackDB, dados: ArquivoBackup, modo:
         return Number(v.atualizadoEm ?? 0) > Number(atual.atualizadoEm ?? 0)
       })
       await tabela.bulkPut(gravar)
+      gravados += gravar.length
     }
   })
+  return gravados
 }
 
 export async function temDados(db: MedTrackDB): Promise<boolean> {

@@ -20,6 +20,7 @@ import { PlanoPage } from '../modules/plano/PlanoPage'
 import { BlocoEditor } from '../modules/plano/BlocoEditor'
 import { TimerPage } from '../modules/plano/TimerPage'
 import { VigiaTimer } from '../modules/plano/VigiaTimer'
+import { VigiaSync } from '../modules/ajustes/VigiaSync'
 import { RedacaoEditor } from '../modules/escrita/RedacaoEditor'
 import { DiscursivaEditor } from '../modules/escrita/DiscursivaEditor'
 
@@ -100,6 +101,7 @@ export function App() {
       </Routes>
       <Navegacao />
       <VigiaTimer />
+      <VigiaSync />
     </HashRouter>
   )
 }

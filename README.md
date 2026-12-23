@@ -45,13 +45,14 @@ App pessoal de estudos para o vestibular de Medicina: flashcards com repetição
   - Gráfico de evolução das notas, média por critério ("onde você perde ponto") e problemas recorrentes nas últimas correções.
 - **Questões › Discursivas:** enunciado, origem, minha resposta, resposta ideal, nota estimada (0 a 10), o que faltou e tipo de falha; média por disciplina e as falhas mais comuns. Ao resolver uma discursiva do banco, o atalho "Registrar em Discursivas" já preenche tudo.
 
-## Fase 6 (em parte pronta)
+## Fase 6 (pronta)
 
 - **Ficha do aluno** (Ajustes › Ficha do aluno): junta o que você escreve (objetivo, prioridades, rotina, dificuldades, observações) com o que o app mede: provas e dias que faltam, nível por disciplina (acerto recente dos últimos 90 dias), assuntos fracos, em progresso e dominados, tempo por semana, cronograma, padrões de erro e alertas, redação por banca (média, critério mais fraco, problemas recorrentes), discursivas, simulados e cartões. Baixe como `ficha_do_aluno.md` ou copie.
 - **Pacote para IA:** a ficha + os erros mais recentes (5 a 30) com a questão de origem, em texto pronto para colar numa conversa com um tutor de IA.
 - **Anki (.apkg):** em Cartões › Anki, o botão "Baixar pacote do Anki (.apkg)" gera um baralho MedTrack 2027 com um subbaralho por disciplina; os cartões entram como novos, Markdown vira formatação e o LaTeX vira fórmula do Anki. Exportar de novo atualiza os mesmos cartões no Anki em vez de duplicar. Testado importando no Anki 26.11.
 - **IA com a API do Claude:** "Explicar com IA" no caderno de erros e depois de responder uma questão, e "Gerar questões autorais do assunto" no erro (você escolhe quais vão para o banco; entram como AUTORAL, com a etiqueta IA e a origem "Gerada com IA"). A chave da API é sua, criada no Console da Anthropic, e fica só no aparelho (localStorage), fora do banco, do backup e da ficha. Cada uso é cobrado na sua conta da API; o modelo (Opus 5.6, Sonnet 5.6 ou Haiku 5.5) se escolhe em Ajustes.
-- **Sincronização na nuvem:** ainda não; depende da escolha do serviço.
+- **Sincronização (Ajustes › Sincronização):** os mesmos dados no celular e no PC por um repositório privado seu no GitHub (arquivo `medtrack-dados.json`). Sincroniza ao abrir o app, ao sair dele, ao voltar a internet e a cada 5 minutos; em cada registro vence a versão alterada por último, e exclusões também viajam. Na primeira vez, as disciplinas, os vestibulares e os assuntos com o mesmo nome nos dois aparelhos viram um só. A chave de acesso fica só no aparelho.
+  - **Configurar (uma vez):** no GitHub, crie um repositório novo marcado como **Private** (por exemplo `medtrack-dados`). Depois, em Settings › Developer settings › Personal access tokens › Fine-grained tokens › Generate new token: escolha a validade, em Repository access marque **Only select repositories** com esse repositório e, em Repository permissions, ponha **Contents: Read and write**. Copie a chave e cole no app, junto com `seu-usuario/medtrack-dados`, em cada aparelho.
 
 ## Usar no dia a dia
 
@@ -68,7 +69,7 @@ Celular e PC guardam dados separados. Para levar de um para o outro: Ajustes ›
 ```bash
 npm install
 npm run dev        # abre em http://localhost:5173
-npm test           # 104 testes (agenda, Anki e .apkg, backup, fila do dia, questões, simulados, estatísticas, cronograma, timer, redação, ficha, IA e fluxo das telas)
+npm test           # 111 testes (agenda, Anki e .apkg, backup, fila do dia, questões, simulados, estatísticas, cronograma, timer, redação, ficha, IA, sincronização e fluxo das telas)
 npm run build      # gera a pasta dist/, pronta para publicar
 npm run preview    # testa o build localmente
 ```

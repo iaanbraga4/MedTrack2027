@@ -7,6 +7,7 @@ import { useAjustes } from '../../ui/ajustes'
 import { baixarArquivo } from '../../ui/arquivos'
 import { Botao, BotaoLink, Cartao, Pagina, Rotulo, Selecao } from '../../ui/componentes'
 import { AjustesIA } from './AjustesIA'
+import { AjustesSync } from './AjustesSync'
 
 const NOMES: Record<string, string> = {
   disciplinas: 'disciplinas', assuntos: 'assuntos', vestibulares: 'vestibulares', cartoes: 'cartões',
@@ -65,6 +66,7 @@ export function AjustesPage() {
         <BotaoLink to="/ficha" variante="secundario">Ficha do aluno e pacote para IA</BotaoLink>
         <BotaoLink to="/cartoes/anki" variante="secundario">Anki: importar e exportar (.apkg)</BotaoLink>
       </div>
+      <AjustesSync />
       <AjustesIA />
       <Cartao className="mb-4">
         <h2 className="mb-3 text-lg font-bold">Aparência</h2>
@@ -155,7 +157,7 @@ export function AjustesPage() {
 
       <Cartao className="mb-4 border-red-300 dark:border-red-900">
         <h2 className="mb-1 text-lg font-bold">Apagar dados</h2>
-        <p className="mb-3 text-sm text-slate-500">Apaga cartões, questões, erros, assuntos e histórico deste aparelho. As cópias automáticas continuam.</p>
+        <p className="mb-3 text-sm text-slate-500">Apaga cartões, questões, erros, assuntos e histórico deste aparelho. As cópias automáticas continuam. Com a sincronização ligada, os dados voltam do GitHub na próxima sincronização: desligue-a antes neste aparelho se quiser começar do zero.</p>
         <Botao
           variante="perigo"
           className="w-full"
